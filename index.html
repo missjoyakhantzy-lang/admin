@@ -1133,6 +1133,7 @@ h1,h2{letter-spacing:-.01em}
       <ul class="nav">
         <li><a class="nav-item" data-tab="support" onclick="switchTab('support')"><i data-lucide="headphones"></i><span class="nav-txt">Support</span><span class="nav-badge" id="dotMore"></span></a></li>
         <li><a class="nav-item" data-tab="requests" onclick="switchTab('requests')"><i data-lucide="undo-2"></i><span class="nav-txt">Returns &amp; Requests</span><span class="nav-badge" id="dotRequests"></span></a></li>
+        <li><a class="nav-item" data-tab="business" onclick="switchTab('business')"><i data-lucide="store"></i><span class="nav-txt">Business Applications</span><span class="nav-badge" id="dotBusiness"></span></a></li>
         <li><a class="nav-item" data-tab="insights" onclick="switchTab('insights')"><i data-lucide="trending-up"></i><span class="nav-txt">Insights</span></a></li>
       </ul>
 
@@ -1498,6 +1499,33 @@ h1,h2{letter-spacing:-.01em}
           </div>
         </div>
         <div id="requestsList"><p class="an-empty">Loading...</p></div>
+      </div>
+
+      <div id="tab-business" class="tab-section">
+        <div class="page-head">
+          <div>
+            <h1>Business Applications</h1>
+            <p class="page-sub">Naye seller registrations business.airvane.space se — review karke Approve ya Reject karo</p>
+          </div>
+          <div class="head-actions">
+            <button type="button" class="btn" id="bizRefresh" onclick="loadBusiness()"><i data-lucide="refresh-cw"></i> Refresh</button>
+          </div>
+        </div>
+        <div class="rq-stats" id="bizStats"></div>
+        <div class="toolbar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="searchBusiness" placeholder="Shop, owner, email, city ya reference..." oninput="renderBusiness()">
+            <button type="button" class="icon-btn" style="min-width:28px;height:28px;padding:0" onclick="clearSearch('searchBusiness',renderBusiness)"><i data-lucide="x"></i></button>
+          </div>
+          <div class="scroll-row" id="bizFilters">
+            <button type="button" class="f-pill active" onclick="setBizFilter('pending',this)">Pending</button>
+            <button type="button" class="f-pill" onclick="setBizFilter('approved',this)">Approved</button>
+            <button type="button" class="f-pill" onclick="setBizFilter('rejected',this)">Rejected</button>
+            <button type="button" class="f-pill" onclick="setBizFilter('ALL',this)">All</button>
+          </div>
+        </div>
+        <div id="businessList"><p class="an-empty">Loading...</p></div>
       </div>
 
       <div id="tab-insights" class="tab-section">
@@ -2456,7 +2484,7 @@ function persistState(){
   });
 }
 
-const TAB_TITLES={dashboard:'Dashboard',orders:'Orders',products:'Catalog',storeui:'Store UI',support:'Support',requests:'Returns & Requests',insights:'Customer Insights',analytics:'Maps & Visitor Analytics',cookies:'Cookie Consent'};
+const TAB_TITLES={dashboard:'Dashboard',orders:'Orders',products:'Catalog',storeui:'Store UI',support:'Support',requests:'Returns & Requests',business:'Business Applications',insights:'Customer Insights',analytics:'Maps & Visitor Analytics',cookies:'Cookie Consent'};
 
 window.openNav=()=>{$('sidebar').classList.add('open');$('backdrop').classList.add('show');document.body.classList.add('locked')};
 window.closeNav=()=>{$('sidebar').classList.remove('open');$('backdrop').classList.remove('show');document.body.classList.remove('locked')};
@@ -2471,6 +2499,7 @@ window.switchTab=(tab)=>{
   const tt=$('topbarTitle');if(tt)tt.textContent=TAB_TITLES[tab]||'Dashboard';
   closeSheets();closeNav();
   if(tab==='requests')loadRequests();
+  if(tab==='business')loadBusiness();
   if(tab==='analytics'){loadAnalytics(false);requestAnimationFrame(()=>renderAllMaps())}
   if(tab==='dashboard'){requestAnimationFrame(()=>{drawDashCharts();renderAllMaps()})}
   document.body.classList.remove('locked');window.scrollTo({top:0,behavior:'smooth'});$('mainScroll')?.scrollTo({top:0,behavior:'smooth'});
@@ -4977,6 +5006,62 @@ window.rqResolve=async(id,status,btn)=>{
   catch(e){rqBusy(btn,false);showToast(e.message,'error')}
 };
 
+/* ---------- Business / seller applications ---------- */
+S.business=S.business||[];S.f.biz=S.f.biz||'pending';S.bizError='';
+window.loadBusiness=async silent=>{
+  const btn=$('bizRefresh');if(btn&&!silent)btn.disabled=true;
+  try{S.business=await rqApi('GET','/api/admin/business-applications')||[];S.bizError='';}
+  catch(e){S.bizError=e.message||'Network error'}
+  finally{if(btn)btn.disabled=false}
+  renderBusiness();
+};
+window.setBizFilter=(f,btn)=>{S.f.biz=f;btn.parentElement.querySelectorAll('.f-pill').forEach(b=>b.classList.toggle('active',b===btn));renderBusiness()};
+const bizChip=s=>`<span class="rq-chip ${s==='approved'?'ok':s==='rejected'?'er':'wn'}">${s==='approved'?'Approved':s==='rejected'?'Rejected':'Pending'}</span>`;
+window.renderBusiness=()=>{
+  const list=$('businessList');if(!list)return;
+  const all=S.business||[];
+  const pend=all.filter(a=>a.status==='pending').length;
+  const dot=$('dotBusiness');if(dot){dot.textContent=pend||'';dot.style.display=pend?'':'none'}
+  const st=$('bizStats');
+  if(st)st.innerHTML=[['Total',all.length],['Pending',pend],['Approved',all.filter(a=>a.status==='approved').length],['Rejected',all.filter(a=>a.status==='rejected').length]].map(([k,v])=>`<div class="rq-stat"><span>${k}</span><b>${v}</b></div>`).join('');
+  if(S.bizError&&!all.length){list.innerHTML=`<div class="rq-err">Applications load nahi hue: ${esc(S.bizError)}. Backend deploy hone ke baad data aayega.</div>`;return}
+  const q=String($('searchBusiness')?.value||'').trim().toLowerCase();
+  const f=S.f.biz;
+  const rows=all.filter(a=>{
+    if(f!=='ALL'&&a.status!==f)return false;
+    if(q&&!`${a.shopName} ${a.ownerName} ${a.email} ${a.city} ${a.ref}`.toLowerCase().includes(q))return false;
+    return true;
+  });
+  list.innerHTML=rows.map(bizCard).join('')||`<p class="an-empty">${f==='pending'?'Koi pending application nahi.':'Is filter mein kuch nahi.'}</p>`;
+  refreshIcons();
+};
+const bizCard=a=>{
+  const id=esc(a.ref),dec=a.status!=='pending';
+  return `<div class="rq-card" id="biz-${id}">
+    <div class="rq-head"><div><h4>${esc(a.shopName||'Business')}</h4><p>${esc(a.category||'-')} · ${esc(a.ref)}<br>${esc(a.ownerName||'')}${a.email?` · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>`:''}${a.mobile?` · <a href="tel:+91${esc(a.mobile)}">+91 ${esc(a.mobile)}</a>`:''}${a.whatsapp?` · WA +91 ${esc(a.whatsapp)}`:''}<br>Applied ${esc(dLong(a.createdAt))}${a.decidedBy?` · ${esc(a.status)} by ${esc(a.decidedBy)}`:''}</p></div><div class="rq-chips">${bizChip(a.status)}</div></div>
+    <div class="rq-sec"><div class="rq-kv"><div><span>Address</span><b>${esc(a.address||'-')}</b></div><div><span>City / State / PIN</span><b>${esc([a.city,a.state,a.pin].filter(Boolean).join(', ')||'-')}</b></div><div><span>Description</span><b>${esc(a.description||'-')}</b></div></div>
+      <div class="rq-act"><button type="button" class="btn" onclick="bizLogo('${id}',this)"><i data-lucide="image"></i> View logo</button>${dec?`<button type="button" class="btn" onclick="bizDecide('${id}','pending',this)"><i data-lucide="rotate-ccw"></i> Move to pending</button>`:`<button type="button" class="btn btn-dark" onclick="bizDecide('${id}','approved',this)"><i data-lucide="check"></i> Approve</button><button type="button" class="btn" onclick="bizDecide('${id}','rejected',this)"><i data-lucide="x"></i> Reject</button>`}</div>
+      <div id="bizLogo-${id}" style="margin-top:4px"></div>
+    </div></div>`;
+};
+window.bizDecide=async(id,status,btn)=>{
+  rqBusy(btn,true);
+  try{
+    const data=await rqApi('PATCH',`/api/admin/business-applications/${encodeURIComponent(id)}`,{status});
+    const i=S.business.findIndex(x=>x.ref===id);if(i>=0&&data)S.business[i]={...S.business[i],...data};
+    renderBusiness();
+    showToast(status==='approved'?'Business approved':status==='rejected'?'Application rejected':'Moved to pending');
+  }catch(e){rqBusy(btn,false);showToast(e.message,'error')}
+};
+window.bizLogo=async(id,btn)=>{
+  const box=$('bizLogo-'+id);if(!box)return;
+  if(box.innerHTML){box.innerHTML='';return}
+  rqBusy(btn,true);
+  try{const d=await rqApi('GET',`/api/admin/business-applications/${encodeURIComponent(id)}`);box.innerHTML=d&&d.logo?`<img src="${esc(d.logo)}" alt="Logo" style="max-width:120px;border:1px solid var(--bd,#e3e9e5);border-radius:6px;margin-top:8px">`:'<small style="color:var(--mu)">No logo uploaded</small>';}
+  catch(e){showToast(e.message,'error')}
+  finally{rqBusy(btn,false)}
+};
+
 async function fetchSupport(){
   try{
     if(db){
@@ -5929,7 +6014,7 @@ window.refreshAll=async()=>{
   if(loading)return;
   loading=true;window.avBusy($('refreshBtn'),true);
   try{
-    await Promise.all([fetchOrders(),fetchProducts(),fetchBanners(),fetchShopCol(),fetchCategories(),fetchPromos(),fetchSupport(),loadRequests(true),fetchCookies(),fetchInsights(),loadAnalytics(false)]);
+    await Promise.all([fetchOrders(),fetchProducts(),fetchBanners(),fetchShopCol(),fetchCategories(),fetchPromos(),fetchSupport(),loadRequests(true),loadBusiness(true),fetchCookies(),fetchInsights(),loadAnalytics(false)]);
     showToast('Sabhi store data aur maps refresh ho gaye');
   }catch(e){showToast('Local studio data synced','info')}
   finally{loading=false;window.avBusy($('refreshBtn'),false);refreshIcons()}

@@ -10539,7 +10539,8 @@ const Auth = (function(){
     el.innerHTML = '<div class="gate-card"><div class="gate-brand">AIRVANE</div>'+
       '<h1>Could not load the store</h1><p class="t-sec">'+U.esc(text || "Check your connection and try again.")+'</p>'+
       '<button class="btn btn-pri btn-block btn-lg" data-retry style="margin-top:18px">Try again</button>'+
-      '<button class="btn btn-block" data-out style="margin-top:10px">Sign out</button></div>';
+      '<button class="btn btn-block" data-out style="margin-top:10px">Sign out</button>'+
+      '<a class="btn btn-block" href="index1.html" style="margin-top:10px">Open the previous admin</a></div>';
     U.qs("[data-retry]", el).onclick = onRetry;
     U.qs("[data-out]", el).onclick = signOut;
   }

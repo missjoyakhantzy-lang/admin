@@ -2699,7 +2699,9 @@ const DB = (function(){
 
   function hydrate(data, rumData, rumErr){
     const d = data || {};
-    const cfg = d.config && typeof d.config === "object" ? d.config : {};
+    const unwrapCfg = v => { let x = v, n = 0; while(x && typeof x === "object" && !Array.isArray(x) && Object.keys(x).length === 1 && "value" in x && n++ < 5) x = x.value; return x; };
+    const cfg = {};
+    if(d.config && typeof d.config === "object") Object.keys(d.config).forEach(k => { cfg[k] = unwrapCfg(d.config[k]); });
     meta.me = str(d.me && (d.me.email || d.me)) || "";
     meta.loadedAt = Date.now();
     meta.failed = arr(d.failed);
@@ -7561,6 +7563,7 @@ const AnalyticsScreen = (function(){
   let tab = "sales";
   let days = 30;
   const DAY = 86400000;
+  const SV = {days:7, data:null, err:"", at:0, busy:false};
   const counted = o => o.fulStatus !== "cancelled" && o.payStatus !== "failed";
   const net = o => o.total - (o.refunded || 0);
 
@@ -7799,7 +7802,81 @@ const AnalyticsScreen = (function(){
           link("Manage", "/segments"));
     }
 
+    function svHtml(){
+      const seg = '<div class="seg" data-sv-days style="width:auto;flex:none">'+[[7,"7 days"],[30,"30 days"]].map(x =>
+        '<button data-v="'+x[0]+'" aria-selected="'+(SV.days === x[0])+'" style="padding:0 12px;min-height:30px">'+x[1]+'</button>').join("")+'</div>';
+      const head = '<div class="sec-hd" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px"><h2>Site views</h2>'+seg+'</div>';
+      const v = SV.data;
+      if(!v && SV.err) return head+'<div class="banner banner-warn">'+U.ico("alert")+
+        '<span><b>Site views are not available.</b> '+U.esc(SV.err)+' <button class="btn btn-sm" data-sv-retry style="margin-left:6px">Try again</button></span></div>';
+      if(!v) return head+'<div class="card"><div class="card-pad"><p class="t-sec" style="margin:0">Loading site views…</p></div></div>';
+      const lab = SV.days + " days";
+      const regions = Array.isArray(v.topRegions) ? v.topRegions : [];
+      const bihar = regions.find(r => /^bihar$/i.test(String(r.label || "").trim()));
+      const topR = regions.find(r => r.label && r.label !== "Unknown");
+      const num = x => DB.num(x);
+      const bars = (list, hi) => Charts.hbars(list.slice(0, 8).map(x => ({label:String(x.label || "Unknown"), value:num(x.views), display:U.n0(num(x.views)),
+        color:hi ? (hi(x) ? "var(--acc)" : "var(--chart-prev)") : undefined})));
+      const recent = Array.isArray(v.recent) ? v.recent : [];
+      const pages = Array.isArray(v.topPages) ? v.topPages : [];
+      const cities = Array.isArray(v.topCities) ? v.topCities : [];
+      const place = x => [x.city, x.region].filter(t => t && t !== "Unknown").join(", ") || (x.country && x.country !== "Unknown" ? x.country : "Unknown place");
+      const dev = d => { const t = String(d || "desktop"); return t.charAt(0).toUpperCase() + t.slice(1); };
+      return head+kpiRow([
+          ["Views today", U.n0(num(v.today)), null, false, "India time"],
+          ["Views · " + lab, U.n0(num(v.total)), null, false, num(v.total) ? U.trim(num(v.total) / SV.days) + " a day" : ""],
+          ["Bihar · " + lab, U.n0(bihar ? num(bihar.views) : 0), null, false, num(v.total) ? U.trim(pct(bihar ? num(bihar.views) : 0, num(v.total))) + "% of views" : ""],
+          ["Top state", topR ? U.esc(topR.label) : "—", null, false, topR ? U.n0(num(topR.views)) + " views" : "No views yet"]
+        ])+
+        card("Views per day", "Last " + lab, '<div class="chart-wrap" data-chart="sv" style="padding:12px 4px 4px"><div class="scrub"></div>'+
+          '<svg class="chart chart-h" role="img" aria-label="Site views per day"></svg></div><div style="height:10px"></div>')+
+        card("States", "Last " + lab, regions.length ? bars(regions, x => /^bihar$/i.test(String(x.label || "").trim())) : none("No views yet."))+
+        card("Cities", "Last " + lab, cities.length ? bars(cities, x => /,\s*bihar$/i.test(String(x.label || ""))) : none("No views yet."))+
+        card("Top pages", "Last " + lab, pages.length ? pages.slice(0, 10).map(x => '<div class="row row-flat">'+
+            '<span class="row-main"><span class="row-t1 mono" style="font-size:13.5px;overflow-wrap:anywhere">'+U.esc(x.label)+'</span></span>'+
+            '<span class="row-end"><span class="row-val">'+U.n0(num(x.views))+'</span><span class="row-val-sub">views</span></span></div>').join("") : none("No views yet."))+
+        card("Recent visits", "Latest " + Math.min(20, recent.length || 20), recent.length ? recent.slice(0, 20).map(x => '<div class="row row-flat">'+
+            '<span class="row-main"><span class="row-t1 mono" style="font-size:13.5px;overflow-wrap:anywhere">'+U.esc(x.path || "/")+'</span>'+
+            '<span class="row-t2">'+U.esc(place(x))+' · '+U.esc(dev(x.device))+'</span></span>'+
+            '<span class="row-end"><span class="row-val-sub" title="'+U.esc(new Date(num(x.at) || Date.now()).toLocaleString())+'">'+U.esc(U.ago(num(x.at) || Date.now()))+'</span></span></div>').join("") : none("No visits yet."))+
+        '<div style="height:20px"></div>';
+    }
+
+    async function loadViews(force){
+      if(SV.busy) return;
+      if(!force && SV.data && SV.data._days === SV.days && Date.now() - SV.at < 60000) return;
+      SV.busy = true;
+      const want = SV.days;
+      try{
+        const r = await Api.get("/api/analytics/views?days=" + want, {timeout:20000});
+        if(want !== SV.days) return;
+        SV.data = Object.assign({}, r || {}, {_days:want}); SV.err = ""; SV.at = Date.now();
+      }catch(e){
+        if(want !== SV.days) return;
+        SV.data = null; SV.err = e.status === 401 || e.status === 403 ? "Sign in again to see them." : (e.message || "The server did not answer.");
+      }finally{
+        SV.busy = false;
+        const box = U.qs("[data-sv]", node);
+        if(box && tab === "traffic"){ box.innerHTML = svHtml(); mountViews(box); }
+        if(want !== SV.days) loadViews();
+      }
+    }
+
+    function mountViews(box){
+      const el = U.qs('[data-chart="sv"]', box);
+      if(el && SV.data){
+        const d = Array.isArray(SV.data.daily) ? SV.data.daily : [];
+        Charts.area(el, {series:[{values:d.map(x => DB.num(x.views)), color:"var(--acc)"}],
+          labels:d.map(x => U.dateShort(new Date(x.date + "T12:00:00").getTime())), fmt:v => U.n0(v) + " views", axisFmt:v => U.compact(v)});
+      }
+    }
+
     function paneTraffic(){
+      if(!SV.data || SV.data._days !== SV.days || Date.now() - SV.at > 60000) setTimeout(() => loadViews(), 0);
+      return '<div data-sv>'+svHtml()+'</div>'+rumTraffic();
+    }
+
+    function rumTraffic(){
       const a = DB.analytics, r = DB.rum.data;
       if(!a.rumAvailable || !r) return '<div class="banner banner-warn">'+U.ico("alert")+
         '<span><b>Visitor numbers are not available.</b> '+U.esc(a.rumError || "The analytics service did not answer.")+' Sales, products and customers still use live order data.</span></div>';
@@ -7987,6 +8064,8 @@ const AnalyticsScreen = (function(){
       const fn = {sales:paneSales, products:paneProducts, customers:paneCustomers, traffic:paneTraffic, fit:paneFit, finance:paneFinance}[tab] || paneSales;
       pane.innerHTML = '<button class="chip on" data-range style="margin-bottom:12px">'+U.ico("cal")+'<span>'+U.esc(rangeLabel())+'</span></button>' + fn();
       mountCharts(pane);
+      const svBox = U.qs("[data-sv]", pane);
+      if(svBox) mountViews(svBox);
     }
 
     function pickRange(){
@@ -8030,6 +8109,17 @@ const AnalyticsScreen = (function(){
     U.on(node, "click", "[data-go]", (e,t) => Router.go(t.dataset.go));
     U.on(node, "click", "[data-export]", (e,t) => exportCsv(t.dataset.export));
     U.on(node, "click", "[data-range]", pickRange);
+    U.on(node, "click", "[data-sv-days] [data-v]", (e,t) => {
+      const v = parseInt(t.dataset.v, 10);
+      if(v === SV.days) return;
+      SV.days = v;
+      const box = U.qs("[data-sv]", node);
+      if(SV.data && SV.data._days !== v) SV.data = null;
+      SV.err = "";
+      if(box){ box.innerHTML = svHtml(); mountViews(box); }
+      loadViews(true);
+    });
+    U.on(node, "click", "[data-sv-retry]", () => { SV.err = ""; const box = U.qs("[data-sv]", node); if(box) box.innerHTML = svHtml(); loadViews(true); });
     paint();
     return {
       title:"Analytics", eyebrow:"Reports", tab:"more", flush:true, node,
@@ -10699,8 +10789,7 @@ const Auth = (function(){
     el.innerHTML = '<div class="gate-card"><div class="gate-brand">AIRVANE</div>'+
       '<h1>Could not load the store</h1><p class="t-sec">'+U.esc(text || "Check your connection and try again.")+'</p>'+
       '<button class="btn btn-pri btn-block btn-lg" data-retry style="margin-top:18px">Try again</button>'+
-      '<button class="btn btn-block" data-out style="margin-top:10px">Sign out</button>'+
-      '<a class="btn btn-block" href="index1.html" style="margin-top:10px">Open the previous admin</a></div>';
+      '<button class="btn btn-block" data-out style="margin-top:10px">Sign out</button></div>';
     U.qs("[data-retry]", el).onclick = onRetry;
     U.qs("[data-out]", el).onclick = signOut;
   }

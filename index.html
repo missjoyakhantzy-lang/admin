@@ -1735,7 +1735,7 @@ const DB = (function(){
   const ROLE_PERMS = {"Owner":Object.keys(PERM_LABELS), "Admin":Object.keys(PERM_LABELS)};
 
   const SETTINGS_DEFAULT = {
-    storeName:"Airvane", domain:"airvane.space", email:"", phone:"", description:"",
+    storeName:"Airvane", domain:"airvane.space", email:"", phone:"", description:"", announcement:"",
     returnWindow:3, restockOnReturn:true, taxInclusive:true,
     lowStockThreshold:3,
     notif:{newOrder:true, cancelRequest:true, returnRequest:true, messages:true, review:true, lowStock:true, business:true}
@@ -9720,7 +9720,17 @@ const SystemScreen = (function(){
           '<div class="field"><label>Support email</label><input class="inp" type="email" inputmode="email" autocapitalize="off" data-f="email" value="'+U.esc(s.email)+'"></div>'+
           '<div class="field"><label>Support phone</label><input class="inp" type="tel" inputmode="tel" data-f="phone" value="'+U.esc(s.phone)+'"></div>'+
           '<div class="field"><label>Notes about the store</label><textarea class="inp" rows="3" data-f="description">'+U.esc(s.description)+'</textarea></div>'+
-        '</div><div class="card-ft"><span class="t-sec">Saved to your store settings on the server and shared by every admin.</span></div></div>'+
+        '</div><div class="card-ft"><span class="t-sec">Support email and phone show in the store footer, help panel and Contact us page.</span></div></div>'+
+
+      '<div class="card" style="margin-top:12px"><div class="card-hd"><h2>On the website</h2></div>'+
+        '<div class="card-pad">'+
+          '<div class="field"><label>Announcement bar</label><textarea class="inp" rows="4" data-f="announcement" maxlength="600" placeholder="Free shipping across India&#10;New arrivals every week">'+U.esc(s.announcement || "")+'</textarea>'+
+            '<div class="t-cap" style="margin-top:6px">One message per line, up to 6. They scroll at the top of the home page. Leave empty to show the default messages.</div></div>'+
+        '</div>'+
+        link("Size charts", "ruler", 'data-go="/size-charts"')+
+        link("Support messages", "chat", 'data-go="/support"')+
+        link("Preview the live store", "globe", 'data-open="'+U.esc(siteUrl())+'"')+
+      '<div class="card-ft"><span class="t-sec">Changes show on the store within about a minute.</span></div></div>'+
 
       '<div class="card" style="margin-top:12px"><div class="card-hd"><h2>Region</h2></div><div class="card-pad">'+
         kv("Country", "India")+kv("Currency", "Indian Rupee (₹)")+kv("Time zone", "India Standard Time")+
@@ -9773,7 +9783,13 @@ const SystemScreen = (function(){
       if(!vals.storeName){ UI.toast("Store name cannot be empty", {kind:"crit"}); return false; }
       if(vals.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vals.email)){ UI.toast("Enter a valid support email", {kind:"crit"}); return false; }
       vals.domain = vals.domain.replace(/^https?:\/\//, "").replace(/\/+$/, "");
+      const lines = String(vals.announcement || "").split("\n").map(x => x.trim()).filter(Boolean);
+      if(lines.length > 6){ UI.toast("Use up to 6 announcement lines", {kind:"crit"}); return false; }
+      if(lines.some(x => x.length > 90)){ UI.toast("Keep each announcement under 90 characters", {kind:"crit"}); return false; }
+      vals.announcement = lines.join("\n");
       Object.assign(s, vals);
+      const ta = U.qs('[data-f="announcement"]', node);
+      if(ta) ta.value = vals.announcement;
       const q = U.qsa("[data-qty]", node);
       const lo = parseInt(q[0].value, 10), rw = parseInt(q[1].value, 10);
       if(!isNaN(lo)) s.lowStockThreshold = lo;
@@ -9854,7 +9870,7 @@ const SystemScreen = (function(){
           '<span class="row-t2">'+U.esc((s.name || s.email || "Shopper") + " · " + (s.message || "").slice(0, 80))+'</span></span>'+
           '<span class="row-end"><span><span class="row-val-sub">'+(s.createdAt ? U.ago(s.createdAt) : "")+'</span>'+
           '<span style="display:block;margin-top:4px">'+supportBadge(s)+'</span></span></span></button>').join("")+'</div>'
-          : UI.empty({icon:"chat", title:scope === "open" ? "No open questions" : "Nothing here", message:"Questions shoppers send from the store's help page show up here."}))+
+          : UI.empty({icon:"chat", title:scope === "open" ? "No open questions" : "Nothing here", message:"Messages shoppers send from the Contact us page on your store show up here. You can reply by email from this screen."}))+
       '</div>';
     }
     U.on(node, "click", "[data-sq]", (e,t) => supportSheet(DB.support.find(x => x.id === t.dataset.sq), paint));

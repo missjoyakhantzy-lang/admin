@@ -1768,7 +1768,7 @@ const DB = (function(){
   const payouts = [], transactions = [], disputes = [], staff = [], audit = [], activity = [], reviews = [];
   const pages = [], posts = [], banners = [], lookbooks = [], sizeCharts = [], shippingZones = [], integrations = [];
   const apiKeys = [], webhooks = [], campaigns = [], automations = [], segments = [], bis = [], wishlist = [];
-  const taxRates = [], markets = [], subscribers = [], support = [], users = [], businesses = [];
+  const taxRates = [], markets = [], subscribers = [], support = [], users = [], businesses = [], homeSlides = [];
   const analytics = {}, kpi = {}, settings = {}, customerNotes = {}, rum = {data:null, error:""};
   const meta = {me:"", loadedAt:0, failed:[], config:{}};
   const variantIndex = new Map();
@@ -2768,6 +2768,7 @@ const DB = (function(){
     fill(audit, arr(d.audit).map(mapAudit));
 
     fill(sizeCharts, arr(cfg.sizeCharts).length ? clone(cfg.sizeCharts) : clone(SIZE_CHARTS_DEFAULT));
+    fill(homeSlides, clone(arr(cfg.homeSlides).filter(x => x && typeof x === "object")));
     fill(shippingZones, arr(cfg.shippingZones).length ? clone(cfg.shippingZones) : []);
     fill(taxRates, arr(cfg.taxRates).length ? clone(cfg.taxRates) : [
       {region:"India — GST 5%", rate:5, applies:"Apparel up to ₹2,500 per piece", inclusive:true},
@@ -2895,7 +2896,7 @@ const DB = (function(){
     EXC_REASONS:["Too small","Too large","Damaged or defective","Wrong item received"],
     products, customers, orders, returns, exchanges, drafts, abandoned, discounts,
     payouts, transactions, disputes, staff, audit, activity, reviews,
-    pages, posts, banners, lookbooks, sizeCharts, shippingZones, integrations,
+    pages, posts, banners, lookbooks, sizeCharts, shippingZones, integrations, homeSlides,
     apiKeys, webhooks, campaigns, automations, segments, bis, wishlist,
     analytics, taxRates, markets, settings, kpi,
     subscribers, support, users, businesses, customerNotes, meta, rum,
@@ -9164,6 +9165,7 @@ const CatalogScreen = (function(){
           '<button class="row" data-go="/collections"><span class="row-ico">'+U.ico("layers")+'</span><span class="row-main"><span class="row-t1">Categories and collection cards</span><span class="row-t2">'+DB.CATS.length+' categories · '+DB.lookbooks.length+' cards</span></span>'+U.ico("chev","chev")+'</button>'+
           '<button class="row" data-go="/reviews"><span class="row-ico">'+U.ico("star")+'</span><span class="row-main"><span class="row-t1">Reviews</span><span class="row-t2">'+DB.reviews.filter(r => r.status === "published").length+' live</span></span>'+U.ico("chev","chev")+'</button>'+
           '<button class="row" data-go="/size-charts"><span class="row-ico">'+U.ico("ruler")+'</span><span class="row-main"><span class="row-t1">Size guide</span><span class="row-t2">'+DB.sizeCharts.length+' charts</span></span>'+U.ico("chev","chev")+'</button>'+
+          '<button class="row" data-go="/home-slider"><span class="row-ico">'+U.ico("sparkle")+'</span><span class="row-main"><span class="row-t1">New &amp; upcoming slider</span><span class="row-t2">'+(DB.homeSlides.length ? DB.homeSlides.filter(s => !s.hidden).length+' live' : 'Showing new arrivals automatically')+'</span></span>'+U.ico("chev","chev")+'</button>'+
         '</div></div>';
     }
     function sheet(b){
@@ -9209,6 +9211,146 @@ const CatalogScreen = (function(){
     U.on(node, "click", "[data-go]", (e,t) => Router.go(t.dataset.go));
     return {title:"Content", eyebrow:"Storefront", tab:"more", node,
       actions:[{icon:"plus", label:"New banner", onClick:() => sheet(null)}]};
+  }
+
+  function renderHomeSlides(){
+    const node = U.h('<div class="view-pad"></div>');
+    const prodOf = id => DB.products.find(p => p.id === id);
+    const autoList = () => DB.products.filter(p => p.newArrival && p.status === "active");
+    function rowHtml(s, i, n){
+      const p = s.kind === "product" ? prodOf(s.productId) : null;
+      const title = s.kind === "product" ? (s.title || (p ? p.title : "Product removed")) : s.title;
+      const img = s.image || (p ? p._img : "");
+      const sub = s.kind === "product"
+        ? (p ? "Product · " + U.money(p.price) + (p.status !== "active" ? " · not live" : "") : "This product no longer exists")
+        : (s.badge || "Coming soon") + (s.launch ? " · " + s.launch : "");
+      return '<div class="switchrow">'+
+        '<span class="thumb" style="flex:none;width:48px;height:60px;border-radius:8px;background:'+DB.coverOf(img)+'"><span>'+U.ico("image")+'</span></span>'+
+        '<span class="switchrow-main" data-hs-edit="'+U.esc(s.id)+'" style="cursor:pointer;min-width:0"><b style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+U.esc(title || "Untitled")+'</b><small>'+U.esc(sub)+'</small></span>'+
+        '<span style="display:flex;flex-direction:column;gap:4px;flex:none">'+
+          '<button class="btn btn-sm" style="width:32px;height:28px;padding:0" data-hs-up="'+i+'" aria-label="Move up"'+(i === 0 ? ' disabled' : '')+'>'+U.ico("up")+'</button>'+
+          '<button class="btn btn-sm" style="width:32px;height:28px;padding:0" data-hs-down="'+i+'" aria-label="Move down"'+(i === n - 1 ? ' disabled' : '')+'>'+U.ico("down")+'</button>'+
+        '</span>'+UI.sw("hs:"+s.id, !s.hidden)+'</div>';
+    }
+    function paint(){
+      const list = DB.homeSlides;
+      const auto = autoList();
+      node.innerHTML =
+        '<p class="t-sec" style="margin:0 2px 12px">The <b>New &amp; upcoming</b> slider on the home page. Add new arrivals, or designs that are coming soon, like your 2027 collection. Shoppers can swipe through them and the slider moves on its own.</p>'+
+        '<div class="btn-row" style="margin-bottom:12px;flex-wrap:wrap">'+
+          '<button class="btn btn-pri" data-hs-new="product">'+U.ico("plus")+'<span>Product</span></button>'+
+          '<button class="btn" data-hs-new="upcoming">'+U.ico("sparkle")+'<span>Upcoming design</span></button>'+
+          (auto.length ? '<button class="btn" data-hs-auto>'+U.ico("box")+'<span>Add all new arrivals ('+auto.length+')</span></button>' : '')+
+        '</div>'+
+        (list.length
+          ? '<div class="listcard">'+list.map((s, i) => rowHtml(s, i, list.length)).join("")+'</div>'+
+            '<p class="t-cap" style="margin:10px 2px 0">Turn a slide off to hide it without deleting it. Changes show on the store within about a minute.</p>'
+          : UI.empty({icon:"sparkle", title:"No slides yet", message:auto.length
+              ? "Right now the store shows your " + auto.length + " product" + (auto.length > 1 ? "s" : "") + " marked New arrival. Add slides here to choose exactly what appears, including upcoming designs."
+              : "Add products or upcoming designs to show the slider on the home page. Until then it shows products marked New arrival.", action:"Add a product"}))+
+        '<div class="sec"><div class="sec-hd"><h2>Live preview</h2></div><div class="listcard">'+
+          '<button class="row" data-hs-site><span class="row-ico">'+U.ico("globe")+'</span><span class="row-main"><span class="row-t1">Open the home page</span><span class="row-t2">See the slider on your store</span></span>'+U.ico("chev","chev")+'</button>'+
+        '</div></div>';
+    }
+    function sheet(s, kind){
+      const isNew = !s;
+      const w = isNew ? {id:"hs_" + Date.now().toString(36), kind, productId:"", title:"", badge:kind === "product" ? "New arrival" : "Coming soon", subtitle:"", image:"", launch:"", link:"", hidden:false}
+        : JSON.parse(JSON.stringify(s));
+      const isProd = w.kind === "product";
+      let pick = w.productId, q = "";
+      const plist = () => {
+        const ql = q.toLowerCase();
+        const items = DB.products.filter(p => !ql || p.title.toLowerCase().indexOf(ql) >= 0 || String(p.catName || "").toLowerCase().indexOf(ql) >= 0)
+          .sort((a, b) => (b.newArrival - a.newArrival) || (b.id === pick) - (a.id === pick)).slice(0, 40);
+        return items.length ? items.map(p => '<button type="button" class="row" data-hs-pick="'+U.esc(p.id)+'" aria-selected="'+(p.id === pick)+'" style="'+(p.id === pick ? 'background:var(--surface-2)' : '')+'">'+
+          '<span class="thumb" style="flex:none;width:40px;height:50px;border-radius:6px;background:'+p.cover+'"></span>'+
+          '<span class="row-main"><span class="row-t1">'+U.esc(p.title)+'</span><span class="row-t2">'+U.money(p.price)+(p.newArrival ? ' · New arrival' : '')+(p.status !== "active" ? ' · not live' : '')+'</span></span>'+
+          (p.id === pick ? U.ico("check") : '')+'</button>').join("") : '<div class="t-sec" style="padding:14px">No products match.</div>';
+      };
+      const body = isProd
+        ? '<div class="field"><label>Product</label><input class="inp" data-hs-q placeholder="Search products" autocomplete="off">'+
+            '<div class="listcard" data-hs-list style="max-height:280px;overflow:auto;margin-top:8px">'+plist()+'</div></div>'+
+          '<div class="field"><label>Label on the card</label><input class="inp" data-hs-badge maxlength="30" value="'+U.esc(w.badge)+'" placeholder="New arrival"></div>'+
+          '<div class="field"><label>Short line (optional)</label><input class="inp" data-hs-sub maxlength="120" value="'+U.esc(w.subtitle)+'" placeholder="Pure silk with a woven zari border"></div>'+
+          '<div class="field"><label>Title (optional)</label><input class="inp" data-hs-title maxlength="80" value="'+U.esc(w.title)+'" placeholder="Uses the product name"></div>'+
+          imageField("Photo (optional, uses the product photo)", w.image)
+        : '<div class="field"><label>Design name</label><input class="inp" data-hs-title maxlength="80" value="'+U.esc(w.title)+'" placeholder="The Monsoon Silk Edit"></div>'+
+          imageField("Photo", w.image)+
+          '<div class="field"><label>Label on the card</label><input class="inp" data-hs-badge maxlength="30" value="'+U.esc(w.badge)+'" placeholder="Coming 2027"></div>'+
+          '<div class="field"><label>Launch (optional)</label><input class="inp" data-hs-launch maxlength="40" value="'+U.esc(w.launch)+'" placeholder="Spring 2027"><span class="hint">Shown on the card as "Launching" and this text.</span></div>'+
+          '<div class="field"><label>Short line (optional)</label><input class="inp" data-hs-sub maxlength="120" value="'+U.esc(w.subtitle)+'" placeholder="Hand-woven silks in rain-washed colours"></div>'+
+          '<div class="field"><label>Preview link (optional)</label><input class="inp" data-hs-link maxlength="300" autocapitalize="off" value="'+U.esc(w.link)+'" placeholder="/categories?category=Sarees"><span class="hint">Shoppers can tap "Get launch updates" to subscribe by email.</span></div>';
+      const h = UI.sheet({
+        title:(isNew ? "Add " : "Edit ") + (isProd ? "product slide" : "upcoming design"),
+        body,
+        footer:(isNew ? '' : '<button class="btn btn-crit" data-hs-del>Delete</button>')+'<button class="btn btn-pri" data-hs-ok>'+(isNew ? "Add to slider" : "Save")+'</button>'
+      });
+      bindImageField(h.el);
+      if(isProd){
+        const box = U.qs("[data-hs-list]", h.el);
+        U.qs("[data-hs-q]", h.el).addEventListener("input", e => { q = e.target.value.trim(); box.innerHTML = plist(); });
+        U.on(box, "click", "[data-hs-pick]", (e,t) => { pick = t.dataset.hsPick; box.innerHTML = plist(); });
+      }
+      const val = k => { const el = U.qs("[data-hs-" + k + "]", h.el); return el ? el.value.trim() : ""; };
+      U.qs("[data-hs-ok]", h.el).onclick = () => {
+        const rawImg = U.qs("[data-img]", h.el).value.trim();
+        const img = readImage(h.el);
+        if(rawImg && !img){ UI.toast("Photo link must start with https://", {kind:"crit"}); return; }
+        if(isProd){
+          if(!pick){ UI.toast("Choose a product", {kind:"crit"}); return; }
+          w.productId = pick;
+        } else {
+          if(!val("title")){ UI.toast("Give the design a name", {kind:"crit"}); return; }
+          if(!img){ UI.toast("Add a photo (upload or https link)", {kind:"crit"}); return; }
+          const link = val("link");
+          if(link && !/^\/(?!\/)/.test(link)){ UI.toast("Preview link must start with /", {kind:"crit"}); return; }
+          w.link = link;
+          w.launch = val("launch");
+        }
+        w.title = val("title"); w.badge = val("badge"); w.subtitle = val("sub"); w.image = img;
+        if(isNew){
+          if(DB.homeSlides.length >= 12){ UI.toast("The slider holds up to 12 slides", {kind:"crit"}); return; }
+          DB.homeSlides.push(w);
+        } else { const i = DB.homeSlides.indexOf(s); if(i >= 0) DB.homeSlides[i] = w; }
+        h.close(); paint(); UI.toast(isNew ? "Added to the slider" : "Slide saved", {kind:"ok"});
+      };
+      const del = U.qs("[data-hs-del]", h.el);
+      if(del) del.onclick = async () => {
+        h.close();
+        if(!(await UI.confirm({title:"Remove this slide?", message:"It will no longer show on the home page.", danger:true, confirmLabel:"Remove"}))) return;
+        const i = DB.homeSlides.indexOf(s); if(i >= 0) DB.homeSlides.splice(i, 1);
+        paint(); UI.toast("Slide removed");
+      };
+    }
+    const move = (i, d) => {
+      const j = i + d, L = DB.homeSlides;
+      if(j < 0 || j >= L.length) return;
+      const x = L[i]; L[i] = L[j]; L[j] = x;
+      paint();
+    };
+    paint();
+    UI.bindSwitches(node, (k, on) => {
+      const s = DB.homeSlides.find(x => "hs:" + x.id === k);
+      if(s) s.hidden = !on;
+      UI.toast(on ? "Slide is live" : "Slide hidden", {kind:on ? "ok" : undefined});
+    });
+    U.on(node, "click", "[data-hs-edit]", (e,t) => { const s = DB.homeSlides.find(x => x.id === t.dataset.hsEdit); if(s) sheet(s); });
+    U.on(node, "click", "[data-hs-new]", (e,t) => sheet(null, t.dataset.hsNew));
+    U.on(node, "click", "[data-empty-act]", () => sheet(null, "product"));
+    U.on(node, "click", "[data-hs-up]", (e,t) => move(+t.dataset.hsUp, -1));
+    U.on(node, "click", "[data-hs-down]", (e,t) => move(+t.dataset.hsDown, 1));
+    U.on(node, "click", "[data-hs-site]", () => window.open("https://" + (String(DB.settings.domain || "airvane.space").replace(/^https?:\/\//, "").replace(/\/+$/, "") || "airvane.space") + "/#nxSec", "_blank", "noopener"));
+    U.on(node, "click", "[data-hs-auto]", () => {
+      const have = new Set(DB.homeSlides.filter(s => s.kind === "product").map(s => s.productId));
+      const add = autoList().filter(p => !have.has(p.id));
+      if(!add.length){ UI.toast("All new arrivals are already in the slider"); return; }
+      const room = Math.max(0, 12 - DB.homeSlides.length);
+      add.slice(0, room).forEach((p, i) => DB.homeSlides.push({id:"hs_" + Date.now().toString(36) + i, kind:"product", productId:p.id, title:"", badge:"New arrival", subtitle:"", image:"", launch:"", link:"", hidden:false}));
+      paint();
+      UI.toast(Math.min(add.length, room) ? "Added " + Math.min(add.length, room) + " new arrival" + (Math.min(add.length, room) > 1 ? "s" : "") : "The slider holds up to 12 slides", {kind:Math.min(add.length, room) ? "ok" : "crit"});
+    });
+    return {title:"New & upcoming", eyebrow:"Home page", tab:"more", node,
+      actions:[{icon:"plus", label:"Add slide", onClick:() => sheet(null, "product")}]};
   }
 
   function renderSizeCharts(){
@@ -9319,7 +9461,7 @@ const CatalogScreen = (function(){
 
   return {renderInventory, renderCollections, renderDiscounts, renderMarketing, renderReturns,
     renderExchanges, renderDrafts, renderAbandoned, renderReviews, renderContent,
-    renderSizeCharts, renderBis, renderWishlist, newDiscount, returnSheet, imageField, bindImageField, readImage};
+    renderSizeCharts, renderHomeSlides, renderBis, renderWishlist, newDiscount, returnSheet, imageField, bindImageField, readImage};
 })();
 
 const SystemScreen = (function(){
@@ -9693,7 +9835,7 @@ const SystemScreen = (function(){
         promos:DB.discounts.map(d => DB.projectPromo(d)),
         reviews:DB.reviews.map(r => DB.projectReview(r)),
         subscribers:DB.subscribers.map(s => ({email:s.email, status:s.status})),
-        sizeCharts:DB.sizeCharts, taxRates:DB.taxRates, pages:DB.pages, posts:DB.posts, campaigns:DB.campaigns
+        sizeCharts:DB.sizeCharts, homeSlides:DB.homeSlides, taxRates:DB.taxRates, pages:DB.pages, posts:DB.posts, campaigns:DB.campaigns
       };
       Files.download("airvane-backup-" + stamp() + ".json", JSON.stringify(data, null, 2), "application/json");
     }catch(e){
@@ -9727,6 +9869,7 @@ const SystemScreen = (function(){
           '<div class="field"><label>Announcement bar</label><textarea class="inp" rows="4" data-f="announcement" maxlength="600" placeholder="Free shipping across India&#10;New arrivals every week">'+U.esc(s.announcement || "")+'</textarea>'+
             '<div class="t-cap" style="margin-top:6px">One message per line, up to 6. They scroll at the top of the home page. Leave empty to show the default messages.</div></div>'+
         '</div>'+
+        link("New & upcoming slider", "sparkle", 'data-go="/home-slider"')+
         link("Size charts", "ruler", 'data-go="/size-charts"')+
         link("Support messages", "chat", 'data-go="/support"')+
         link("Preview the live store", "globe", 'data-open="'+U.esc(siteUrl())+'"')+
@@ -10086,6 +10229,7 @@ const MoreScreen = (function(){
       {label:"Markets", icon:"globe", path:"/markets"}
     ]},
     {label:"Storefront", items:[
+      {label:"New & upcoming slider", icon:"sparkle", path:"/home-slider"},
       {label:"Content & lookbooks", icon:"image", path:"/content"},
       {label:"Shipping & delivery", icon:"truck", path:"/shipping"},
       {label:"Locations", icon:"pin", path:"/locations"}
@@ -10657,6 +10801,7 @@ const Sync = (function(){
   const CONFIG = {
     settings:() => DB.projectSettings(),
     sizeCharts:() => DB.sizeCharts,
+    homeSlides:() => DB.homeSlides,
     shippingZones:() => DB.shippingZones,
     taxRates:() => DB.taxRates,
     markets:() => DB.markets,
@@ -11154,6 +11299,7 @@ Router.register("/abandoned", () => CatalogScreen.renderAbandoned());
 Router.register("/reviews", () => CatalogScreen.renderReviews());
 Router.register("/content", () => CatalogScreen.renderContent());
 Router.register("/size-charts", () => CatalogScreen.renderSizeCharts());
+Router.register("/home-slider", () => CatalogScreen.renderHomeSlides());
 Router.register("/back-in-stock", () => CatalogScreen.renderBis());
 Router.register("/wishlists", () => CatalogScreen.renderWishlist());
 Router.register("/finance", () => FinanceScreen.renderOverview());

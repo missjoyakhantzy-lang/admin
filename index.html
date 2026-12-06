@@ -1870,6 +1870,176 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 @media(min-width:960px){.upt{right:24px;bottom:24px}}
 @media(min-width:720px){.cu-opts{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.cu *,.upt{animation:none!important;transition:none!important}}
+.vm{overflow:hidden}
+.vm .card-hd{gap:10px}
+.vm-hd-end{display:flex;align-items:center;gap:8px;flex:none}
+.vm-live{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 11px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-br);font-size:12px;font-weight:650;white-space:nowrap}
+.vm-live i{position:relative;width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.vm-live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:vmBeat 1.6s var(--ease-dec) infinite}
+.vm-live-sm{height:24px;padding:0 9px;font-size:11.5px}
+.vm-upd{font-size:12px;color:var(--tx-3);white-space:nowrap}
+.vm-ref{min-height:32px;width:34px;padding:0;justify-content:center}
+.vm-ref.spin svg{animation:vmSpin .9s linear infinite}
+.vm-body{border-top:1px solid var(--hairline)}
+.vm.vm-wide .vm-body{display:grid;grid-template-columns:minmax(0,1fr) 352px}
+.vm-stage{position:relative;overflow:hidden;background:radial-gradient(90% 70% at 35% 25%,var(--acc-weak) 0,transparent 70%),var(--surface-2);user-select:none;-webkit-user-select:none}
+.vm-wide .vm-stage{border-right:1px solid var(--hairline)}
+.vm-svg{display:block;width:100%;height:auto;aspect-ratio:1000/1131;max-height:640px;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.vm-svg.vm-zoomed{touch-action:none;cursor:grab}
+.vm-svg.vm-drag{cursor:grabbing}
+.vm-svg:focus{outline:none}
+.vm-dotp{fill:var(--tx-3);opacity:.28}
+.vm-l0{stop-color:var(--surface)}
+.vm-l1{stop-color:var(--surface-3)}
+.vm-g0{stop-color:var(--acc);stop-opacity:.34}
+.vm-g1{stop-color:var(--acc);stop-opacity:.1}
+.vm-g2{stop-color:var(--acc);stop-opacity:0}
+.vm-shadow{fill:var(--surface)}
+.vm-land{transform-box:view-box;transform-origin:500px 560px;animation:vmLand .9s var(--ease-dec) backwards;animation-delay:calc(0ms - var(--vm-t,0ms))}
+.vm-st{fill:var(--acc);fill-opacity:0;cursor:pointer;transition:fill-opacity .25s var(--ease-std)}
+.vm-st.has{fill-opacity:var(--o);animation:vmTint 1s var(--ease-std) backwards;animation-delay:calc(var(--d,400ms) - var(--vm-t,0ms))}
+.vm-st:hover{fill-opacity:calc(var(--o) + .1)}
+.vm-st.sel{fill-opacity:calc(var(--o) + .16);stroke:var(--acc);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.vm-inner{fill:none;stroke:var(--acc);stroke-opacity:.28;stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.vm-coast{fill:none;stroke:var(--acc);stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0;pointer-events:none;animation:vmDraw 1.8s var(--ease-std) backwards;animation-delay:calc(0ms - var(--vm-t,0ms))}
+.vm-isles circle{fill:var(--acc);pointer-events:none}
+.vm-heat{pointer-events:none}
+.vm-heat circle{fill:url(#vmGlow);animation:vmFade 1.4s var(--ease-std) backwards;animation-delay:calc(var(--d,600ms) - var(--vm-t,0ms))}
+.vm-pin{cursor:pointer;outline:none}
+.vm-pin *{pointer-events:none}
+.vm-pin .vm-hit{pointer-events:all;fill:transparent}
+.vm-pin-in{transform-box:fill-box;transform-origin:50% 50%;animation:vmDrop .75s var(--ease-dec) backwards;animation-delay:calc(var(--d,700ms) - var(--vm-t,0ms))}
+.vm-core{fill:var(--acc);stroke:var(--surface);stroke-width:2;transform-box:fill-box;transform-origin:center;transition:transform .2s var(--ease-dec),fill .2s}
+.vm-halo{fill:var(--acc);fill-opacity:.16}
+.vm-dotc{fill:var(--surface)}
+.vm-ring{fill:none;stroke:var(--acc);stroke-width:1.6;stroke-dasharray:3 3.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:vmSpin 7s linear infinite;transition:opacity .2s}
+.vm-ripple{fill:none;stroke:var(--acc);stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:vmRipple 2.4s var(--ease-dec) infinite}
+.vm-ripple2{animation-delay:1.2s}
+.vm-pin:hover .vm-core,.vm-pin:focus-visible .vm-core{transform:scale(1.16);fill:var(--acc-press)}
+.vm-pin:focus-visible .vm-ring,.vm-pin.on .vm-ring{opacity:1}
+.vm-pin.on .vm-core{fill:var(--acc-press)}
+.vm-pin{transition:opacity .25s var(--ease-std)}
+.vm-pins.has-on .vm-pin:not(.on){opacity:.42}
+.vm-lbl{font:650 11.5px/1 var(--ff);fill:var(--tx);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round;opacity:0;transition:opacity .3s var(--ease-std)}
+.vm-lbl.show{opacity:1}
+.vm-pin.on .vm-lbl{fill:var(--acc-text);font-weight:750}
+.vm-tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:10px;background:var(--ink);color:var(--ink-on);font-size:12px;line-height:1.35;white-space:nowrap;box-shadow:var(--sh-2);opacity:0;transform:translate(-50%,calc(-100% - 6px)) scale(.96);transition:opacity .14s var(--ease-std),transform .14s var(--ease-std)}
+.vm-tip.show{opacity:1;transform:translate(-50%,calc(-100% - 10px))}
+.vm-tip b{font-size:12.5px;font-weight:650}
+.vm-tip span{opacity:.82}
+.vm-tip .vm-tip-live{opacity:1;color:#7ee2ae;font-weight:600}
+.vm-ctl{position:absolute;top:10px;right:10px;z-index:2;display:flex;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-2);overflow:hidden}
+.vm-ctl button{width:36px;height:34px;display:grid;place-items:center;border:0;background:none;color:var(--tx-2);cursor:pointer;transition:background .15s,color .15s}
+.vm-ctl button+button{border-left:1px solid var(--hairline)}
+.vm-ctl button:hover:not(:disabled){background:var(--surface-3);color:var(--tx)}
+.vm-ctl button:disabled{opacity:.35;cursor:default}
+.vm-ctl svg{width:17px;height:17px}
+.vm-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:10px 14px;border-top:1px solid var(--hairline);background:var(--surface);font-size:11.5px;color:var(--tx-2)}
+.vm-leg-i{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.vm-leg-grad{width:44px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--acc-weak),var(--acc))}
+.vm-leg-i svg circle{fill:var(--acc);fill-opacity:.85;stroke:var(--surface);stroke-width:1.5}
+.vm-leg-live{position:relative;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.vm-leg-live::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--acc);animation:vmBeat 2s var(--ease-dec) infinite}
+.vm-leg-hint{margin-left:auto;color:var(--tx-3)}
+.vm-empty{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--sh-2);text-align:center;font-size:12.5px;color:var(--tx-2);max-width:78%}
+.vm-empty b{color:var(--tx);font-size:13.5px}
+.vm-side{min-width:0;padding:14px 16px 16px}
+.vm-wide .vm-side{max-height:700px;overflow:auto;overscroll-behavior:contain}
+.vm-side.vm-in>div>*,.vm-det.vm-in>*{animation:vmUp .5s var(--ease-dec) backwards}
+.vm-side.vm-in>div>*:nth-child(2),.vm-det.vm-in>*:nth-child(2){animation-delay:40ms}
+.vm-side.vm-in>div>*:nth-child(3),.vm-det.vm-in>*:nth-child(3){animation-delay:80ms}
+.vm-side.vm-in>div>*:nth-child(4),.vm-det.vm-in>*:nth-child(4){animation-delay:120ms}
+.vm-side.vm-in>div>*:nth-child(5),.vm-det.vm-in>*:nth-child(5){animation-delay:160ms}
+.vm-side.vm-in>div>*:nth-child(6),.vm-det.vm-in>*:nth-child(6){animation-delay:200ms}
+.vm-side.vm-in>div>*:nth-child(n+7),.vm-det.vm-in>*:nth-child(n+7){animation-delay:240ms}
+.vm-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.vm-tile{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--hairline);min-width:0}
+.vm-tile span{font-size:11.5px;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-tile b{font:700 19px/1.15 var(--ff-num);letter-spacing:-.02em;color:var(--tx);font-variant-numeric:tabular-nums}
+.vm-sec-t{font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--tx-3);margin:4px 2px 8px}
+.vm-sec{margin-bottom:16px}
+.vm-list{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.vm-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 8px;border:0;border-radius:10px;background:none;text-align:left;color:inherit;cursor:pointer;font:inherit;transition:background .15s}
+.vm-row:hover{background:var(--surface-3)}
+.vm-rk{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:var(--acc-weak);color:var(--acc-text);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.vm-flag{flex:none;width:30px;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--surface-3);border:1px solid var(--border);font-size:10.5px;font-weight:700;letter-spacing:.04em;color:var(--tx-2)}
+.vm-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vm-rm b{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-rm small{font-size:11.5px;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-ldot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.vm-bar{display:block;height:4px;border-radius:99px;background:var(--surface-3);margin-top:3px;overflow:hidden}
+.vm-bar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:linear-gradient(90deg,var(--acc-weak-br),var(--acc));animation:vmGrow .9s var(--ease-dec) backwards;animation-delay:.15s}
+.vm-rv{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.vm-rv b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.vm-rv small{font-size:10.5px;color:var(--tx-3)}
+.vm-chev{width:16px;height:16px;color:var(--tx-3);flex:none}
+.vm-more{display:block;width:100%;margin:-6px 0 14px;padding:9px;border:1px dashed var(--border-strong);border-radius:10px;background:none;color:var(--acc-text);font:600 12.5px var(--ff);cursor:pointer}
+.vm-more:hover{background:var(--acc-weak)}
+.vm-none{margin:4px 2px 14px;font-size:13px;color:var(--tx-3)}
+.vm-det-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.vm-back{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--tx-2);cursor:pointer}
+.vm-back:hover{background:var(--surface-3);color:var(--tx)}
+.vm-back svg{width:17px;height:17px}
+.vm-det-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.vm-det-title b{font-size:17px;font-weight:700;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-det-title span{font-size:12px;color:var(--tx-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-det-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;font-size:12.5px;color:var(--tx-3)}
+.vm-spark{display:block;width:100%;height:64px;overflow:visible}
+.vm-spark-a{fill:var(--acc);fill-opacity:.1;animation:vmFade .9s var(--ease-std) backwards;animation-delay:.25s}
+.vm-spark-l{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;animation:vmDraw 1.1s var(--ease-std) backwards;animation-delay:.1s}
+.vm-spark-x{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font-size:11px;color:var(--tx-3)}
+.vm-spark-x span:nth-child(2){color:var(--tx-2);font-weight:600}
+.vm-stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--surface-3);gap:2px}
+.vm-stack i{display:block;width:var(--w);height:100%;animation:vmGrow .9s var(--ease-dec) backwards;animation-delay:.2s}
+.vm-devs{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:9px;font-size:12px;color:var(--tx-2)}
+.vm-devs span{display:inline-flex;align-items:center;gap:5px}
+.vm-devs i{width:8px;height:8px;border-radius:3px}
+.vm-devs svg{width:14px;height:14px;color:var(--tx-3)}
+.vm-devs b{color:var(--tx);font-weight:650}
+.vm-mlist{display:flex;flex-direction:column;gap:7px}
+.vm-mrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12.5px}
+.vm-ml{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.vm-ml.mono,.vm-vp.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.vm-mbar{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden}
+.vm-mbar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--acc);animation:vmGrow .9s var(--ease-dec) backwards;animation-delay:.25s}
+.vm-mbar-2 i{background:var(--c3)}
+.vm-mrow b{font-weight:650;font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+.vm-visits{display:flex;flex-direction:column;border:1px solid var(--hairline);border-radius:12px;overflow:hidden}
+.vm-visit{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:12.5px}
+.vm-visit+.vm-visit{border-top:1px solid var(--hairline)}
+.vm-vi{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--surface-3);color:var(--tx-2)}
+.vm-vi svg{width:14px;height:14px}
+.vm-vp{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-va{flex:none;color:var(--tx-3);font-size:11.5px}
+.vm-foot{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--hairline);font-size:12px;line-height:1.45;color:var(--tx-2);margin-bottom:14px}
+.vm-foot svg{flex:none;width:15px;height:15px;color:var(--acc);margin-top:1px}
+.vm-nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vm-nav .btn{gap:4px}
+.vm-nav .btn svg{width:15px;height:15px}
+.vm-nav-c{font-size:12px;color:var(--tx-3);font-variant-numeric:tabular-nums}
+.vm-sheet .vm-det{padding-bottom:4px}
+.vm-static .vm-land,.vm-static .vm-st.has,.vm-static .vm-coast,.vm-static .vm-heat circle,.vm-static .vm-pin-in{animation:none}
+.vm-static .vm-pin.vm-new .vm-pin-in{animation:vmPop .85s var(--ease-dec) backwards}
+@keyframes vmLand{from{opacity:0;transform:scale(.965)}}
+@keyframes vmTint{from{fill-opacity:0}}
+@keyframes vmDraw{from{stroke-dashoffset:1}}
+@keyframes vmFade{from{opacity:0}}
+@keyframes vmDrop{0%{opacity:0;transform:translateY(-28px) scale(.35)}55%{opacity:1;transform:translateY(2px) scale(1.1)}78%{transform:translateY(-1px) scale(.97)}100%{transform:none}}
+@keyframes vmPop{0%{transform:scale(0)}55%{transform:scale(1.45)}100%{transform:none}}
+@keyframes vmRipple{0%{transform:scale(1);opacity:.75}100%{transform:scale(3.4);opacity:0}}
+@keyframes vmBeat{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.8);opacity:0}}
+@keyframes vmSpin{to{transform:rotate(360deg)}}
+@keyframes vmUp{from{opacity:0;transform:translateY(8px)}}
+@keyframes vmGrow{from{width:0}}
+@media (max-width:599.98px){
+  .vm .card-hd .sub{max-width:190px}
+  .vm-leg{gap:6px 12px;padding:9px 12px}
+  .vm-leg-hint{margin-left:0;width:100%}
+  .vm-side{padding:12px 12px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .vm *,.vm-det *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -2156,6 +2326,10 @@ const U = (function(){
     cloudUp:'<path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.4 9.1 4.5 4.5 0 007 18z"/><path d="M12 15v-5M9.8 12.2L12 10l2.2 2.2"/>',
     video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/>',
     server:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/>',
+    phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    monitor:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    tablet:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M11 18h2"/>',
+    locate:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
     print:'<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M7 16h10v4H7z"/>',
     scan:'<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8M16 4h2.5A1.5 1.5 0 0120 5.5V8M20 16v2.5a1.5 1.5 0 01-1.5 1.5H16M8 20H5.5A1.5 1.5 0 014 18.5V16"/><path d="M7 12h10"/>',
     trash:'<path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>',
@@ -9003,6 +9177,725 @@ function bulkEmailSheet(people, noun){
     }
   });
 }
+const VisitorMap = (function(){
+  const G = {"W":1000,"H":1131,"k":1882.482,"tx":-2218.886,"ty":1332.427,"outline":"M374 168l6 3 5 0 6 1 1 1-1 4-2 1 1 4-2 1 2 1 7 9-6 8-4-2-1 2-6 2-1 4-5 1-5-4-2-7-2 2-6 1-3 1 3 5-1 0 1 7 2 1 4 6 3 3-2 8 2 4 3 2-4 4 2 2-1 4 2 2 3 0 1 1 5-7 2 0 4 5 2 6 2 2 1 3 2 1 4 3 5-2 3 1 2 2 4 2 2 2 3 0 2 3-2 2 1 2-1 2 5 1 7 3 1 0 5 2 2 3 7 3 1 1-3 2-1-2-2 3-6 6-3 1-3 6-3 2-1 2 1 3-5 7 2 4-2 7-3 1-1 5-2 2 1 4 5 3 4 4 5 2 0-4 5 2 4 4 3 1 1 2 3 0 0 2 5 1 5 9 3-1 2 3 5 3 1 0 8 5 3-2 3 0 11 9 5 0 4-1 2 2 1 5 4 1 4 1 4 0 6 4 2-3 0-2 8 1 8 4 0-3 5-1 3-2 4 2 2 3 10 1 3 5-1 7 5 0 4 2 3 4 5 0 1 3 3 1 10-4 3 1 1 6 4 3 6-3 6 3 3-1 7 3 7 4 3-1 2-2 6-3 1 5 2 2 3-1 3 2 1-2 4 0 4 1 6-2 3-1 4 4 3-3 0-2 0-1 3-8 0-4-3-5-4-4 2-6 1-2-1-7 3-5 2-5 0-3-2-2 0-2 9-1 4-2 3-2 5 1 2 3 0 2 1 3-1 7-2 4 1 5 4 4-4 3-2 3 4 2 0 6 2-2 2 3 1-1 3 4 3 1 5-2 4 2 2 0 3 1 0 2 7 1 1-1 8-1 2-1 1-2 7-2 6 4 5 0 9 0 2-1 4 0 3 1 3-1 1-3 3 1 1 2 6 0 3-2 3 2 0-3 5 1 1-3-1-3-1-2 0-3 3-6-2-5-2-1-6 1-4-1-2-3-1-4 2-4-2-3 3 0 2 2 3 0 1 3 3 0 1-2 3 0 6-3 2 2 3-2 6 0 3-2 2-3-3-4 4-4 3 0 4-3 8-2-1-4 3-3 1-3 4-3 6 0 8-1 2 1 2-6 9-3 3-4-3-3 5-4 4-1 3-3 3 1 2 5 9 1 5 2 1 1 4 1 4-1 1-6 3-1 4 1 1-5 4 1 3-1 6-1 2 4 2 1 2-1 1 1-1 3-5 2 1 6 1 0 4-3 3 1 2 4 2 3 1 4-3 1 0 1-6 7-1 2 2 1 7-2 5 0 7 4 6-1 7 5-1 5 2 4-1 3-4 0-5 6-2 1-4 4 0 1 1 6 8 11-1 1-3 0-6-3 0-2-3-4-5-1-3 3-3 0-9 1-4 3-4 6-4 1-2 3-3 1-1 2-4 1-3 4-4 1-2 0-3 2-1 4-1 1 0 3 0 5 1 2 0 3 2 2-2 4-3 1 1 7-2 1-3 4-3 4-4 1-1 2-2 6 0 2 4 2 1 4-4 10-3 1-1 4-2 2-3 7-1 1-3 12-3 5-4-2-3-1-3 0-2-2-4-1-5 2-3-4-2 1 1 5 1 6 2 3-2 12 0 7-3 4-1 0-2-1-2 1 1 5-3 4 0 3 1 2 0 4 2 4 0 5-1 3-4-1 1 3-2 2 0 2-4-1-6-4-1 4-2 2-2-5 2-2-2-11-1-8-2-2 0-4-3-3 0-8 1-4-4-11 0-4-2 2-1-3-5 3-2-2-1 2 1 6-5 4-2 4 2 6-3 4-4 2-2-4-2-5-3-3 0 3 0 4-2-2-1-6-2-6-2-5 1-3-1-2 1 0 1-4 0-2 3-3 1 0 1-4 6 1 2-1 0-4 2 2 2 0 0-3 2 1 2 2 2-7 6-2 0-4 2-1 3-8-1-4 1-1 4 3 4-1 0-3-4-3-2-2-3-1-4-2-3-1-9 1-2 1-3-1-4 1-7-3-14 3-3-1-7 0-5 0-8-2-7-3-2 0-2-3 1-2 1-7-2-8 2-3-3-4-2-4-1-2-3 2 1 3-2 3-1-1-5 0-7-5-2-5 0-2-5-4-1 3 2 1 3 3-3 1-2-2-3 2-2-2-3 1 2-3-2-3-9-5 0-2-2 3 0 2 5 1 1 3-2 0-4 3 0 3-5 2-3 9 2 4 3-1 6 6 0 2 4 3 5 2 3-2 1 2 0 2 1 3 4 1-1 5-4-1-1 1-6-1-5 0-1 5-3 6-3 0-1-2-3 1 1 2-3 4-1 3 2 2 2 4 9 4 2 2 5 1 1-1 3 1 0 3-2 2 0 3 1 2 0 3-2 2-2 1-1 3-1 4 6 7 2 0-3 6 1 2 4 0 4 2-4 4 0 4 3 4-1 4 2 6 1 5 1 6 2 4-2 2 1 5-1 2-4-3 4 4 1 5 1 2-1 2-2 0-4-2-4 4-2-5 0-5 1-7-1 3-2 0 1-2-1-4-2 9 0 3 2 0-2 8-2 1 1-5-1-3 1-3-2-3 1 4-2 2 0 4-2 1-1-3-1 3-1-5-1-2 1 8-1 1-3-5 1-4-2-5 3-5-1-3-6-2-1-2-2-4-1-1 2 5 2 3 5 2-1 3-3 3-3 5-4 4-4 2-8 2-4 2-5 0-4 3-5 5-3 5 0 4 4 8 1 6-7 6-1 1-1 4 3-1-3 4-7 3-1 3-2 3 0 1-4-3-4 0 7 4-3 2-7 2-2 0-9 3-9 3-1-1 4-2 1-4-4-1-8 6-4 7 1 2 2-2 0-2 2-2 2 0 3-2 0 2-2 2-5 4-4 3-6 6-3 3-4 7-1 0-3 5-4 5-9 9-2 4-10 4-6 3-5 5-1 4-4 5-3 1 1 1-5 2-6 4-6 3-8 4-6 6-1 4 0 2 3 0 0 2-2 8-3 2-7 4-4 1-4 2-8-2-3 1 0-1-3 0-2 2-3 9 0 2-6 5 1 2-4-4-3 6 0-4-1-1-3-1-4 1-7 3-3 4-2 6-3 6-2 8 0 2 2 11 2 1 1 4-1 7-1 3 0 4 1 5 2 5 0 5 2 6 1 3-2-5-4-5-3 4 2 4 5 1 2 1 1 3-1 5-1 4-1 8-1 6-2 6-10 16 0 2-1 2-1 3-2 7 2 6-3 4 3-2 1 0 1 6 0 6-1 1 1 5 0 15 0 3-7-2 4 3-6-2 0-1-4 1-2-1-3 2-3 4 2 4-3 2-3 6-4 4-2 7 1 2 3 3 7 1 2-1 4 5-5-3-4-1-2 1-5-1-3 1-8 4-5 1-7 5-2 3-1 4-1 3 1 2-1 4-2 3-9 5-1 2-4 1-4 2-7-2-6-4-4-3-10-13-2-2-3-3 2-3-2 2-6-13-2-6-1-13 1 1 1 5 1-4 1 5-1 5 3 1 2-1-3-1 0-4-1-3 0-3-1-2-3-2-2-5 1 5-2-4 0-3 2-1-1-2-1 3-4-11-4-8-3-11-5-11-2-2-3-7-8-8 3 0 0-2-2 1-1-3-2 1-1-1-2-6-6-11-4-7 0-3 3-1-4 0-4-22 0-6-1 1-2-8-3-4-4-15 1 0-2-3-2 1-1-6-5-3 4-3-1-1-2 2-2-1-1-1-1-3-3-3 1-3-2-6-4-2 5 0-4-1 0-2-2-1-2-5 1-2-2-1 0-2-2-3-3-3-2-3-1-5-2-5-1-7 0-4-1-5 0-5 0-3-2-7 1 0-3-5 1-2-2-3 0-5-4-8 1-2-2-3 0-5 3 0-1-2-2 0-2-3 0-6-2-5 0-3 2-2 2 2 1-1-1-2-3-1 3-4 0-5-2 1 0 3-2 2-2 3 0-3 1-7-2 1 1-6 6 1 1 3 1-2-2-1-6-2-2-4 5-2-3 0-3-3-1-4 2 1 0-3-2 1-1-3 2-8 1-7 3-4 0-3 2-1 0-8 2-1-4-3 1-2-3-5 3 0-1-3-4 2 1-3-4 1 3-3-3-2-2-4 3-1 3-3-5 3 1-3 4-2 2-3 4-1 7-3 0-1-7 3-4 1-6-1-2 1-1-2 1-4 2-3 3-1-3-1-2 2-2-2 2-6 3-2 3 1 4-2-10-2-3 2-2-1 0-4-3 4-2-1-1 2 3 0 0 5-2 3-4 1 1 5-3-2 1 2-3-1 0 3 5-1 2 3 2 2-1 7-5 5 0 4-4 3-2 0-5 3-2 0-4 3 0-1-4 4-5 1-6 3-4 1-1 1-4 0-10-4-7-4-9-8-3-4-4-4-1-3-2-1-4-4-2-1-6-6 0-2-2 0-4-4-7-8-2-3 1-4 4-3 0 3 4 0-1 3 1 1 5-2 4 0 2-4 0 3 2 1 3-2 1-3 2 2 6-4 7-1 4-7 2-5 5-4-2-4-2 2 0 5-2 0-3-2-1 1-3-1 0 2-9 3-4 4-5-1-8-2-3-1-7-4-5-2-6-4-2-2 0-3-3 0 2-2-6-4 2-3-1-1-1-3 4-2 9-7-6 2-1 2-6 3-3 4-6-1 1-1 0-1 1 0 1 1 0-1 1 0-1-1-1-3-1 0 0-1 0-1 3-2 5-3 10 0 0-12 3-1 1 3 2-3 2 3 3-1 3 1 4-1 10 0 3 3 3 1 7 0 3-2 2-3 4-1 6-3 3-1 1 5 2 2 5 0 3-1 0-1 2-2 3 0 3-2-4-2-1-4 1-2 3-2-6-11-1-5-4-6-3-5 1-7-1-3-9 1-3-1-2-3-3-3-2-4 1-4 1-3 1-7 0-6-3-2-8 0-5-4-5-2-2-2 2-9 2-5 9-9 2-3 4-4 2-7 4-4 4-4 4-1 3 2 3 2 0 3 2 4 4 2 3-1 8-4 5-1 8-1 10-3 1-5 3-5 6-5 1-3 2-8 4-5 17-9 5-7 6-12 5-15 6-3 6-1 7-6-2-5-2-1 7-7 0-2 4-3 3-5 2-4 3 0 1-2 2 0 3-4 2-1-3-1-2-2 1-5 3-6-2-6-2-4 2-5 4-4 3 0 2-3 4-1 3-2 4 0 1-1 3-1 2-4-2-3-3-3-6-2-4 0-2-1-4 1-2-2-1-3 2-10-2 3-3 1-4-2-3 0 0-1-11-6-3-2-2 0-7-4 1-3-2-2-1-5 2-3 0-5-1-2 0-3-1-4 1-4-2-4-2-10-2-5 1-7 5-1 1 1 1-4 2-4 1-1 5-1 4-3 3-5-1-1 2-3-7-4-5-1-1 1-2-4 1-4 2-2-1-3-11-1-9-6 0-5-2-2-7 0-2 2-5-1-4-2 2-4-2-4 1-5 2-2 2 0 7-5 0-3 3 0 4-5-1-4 4-2 1 1 6-2 15 2 0-3-5-3 0-1 5 0 3 2 5 0 0-2 3 0 6-5 3 0 2 2 0-3 4-1 4 2 3 4 1-2 7-2 3 2 5 2 1 2 1 5 2 1 3-2 3 0 4 3 3 3 4 7 5 1 3 4 5 1 1 2 5 2 3 0 3 4 1 8 2 2 5 1 3 4 4 1 4-1 3 4 1-1 2 3 0 4 5 1 4-1 3 0 2-3 6 1 1-3 3-3 6-3 4-1 4-3 10-1 5 2 2-2 0-3 6-1 3 4 9 3 4 1 5-2 3 6 6 3 1 5-1 2-1 9-2 1-1 9-3 5-1 7-2 1-4 0-2 3-3 1 1 3-2 2-4-1-2 2 2 5-2 3 0 3-4 4-8-1-2 1-4 0-2 2 2 6 1 2 1 5-4 0zM867 1101l0 2-1 5-2 2-2-6-3-3-1 0 1-5 4-2 2 1zM861 1090l-3 3-2-2 4-4zM851 1070l1 2-3 1-2-3 0-1 3-1zM854 1068l-3-5 3-2-1 3zM830 1028l1 3-1 1-2-1-1-2 2-2zM823 976l0 4-1 1 1 2-2 2-5-1 2-3-2-1 0-4 2-2 3-2zM826 955l-1 2-2-1 2-2 0-2 2 2zM828 903l0 3-2 2 0-5zM838 892l0 5-1 3-2-1 0 4-1-1-1 3 2 1 0 3 1 3 0 2 0 4-2 3-2 0 2 3-1 4-2 3-2 2-1 4 2 0 0 3-2 6 1 2-2 4-3-4 0-3-2-1 0-5 1-1 1 1 1-8 1-3 1 1 3-1-3-5 1-8 2-2-2-1 0-4 2-2 0-5 2-7-1-3 4-8 3-1 1 6-2 2zM674 602l2-6 1 0 1 6-1 2-3 0zM693 594l1 0 0 5-2-2z","isles":[[200.5,999.6],[201.2,997.4],[167.8,983.3],[164.6,976.3],[201.8,974.6],[171.1,965],[179.8,952.3],[170,945.6],[865,926.2],[878.6,887.1],[854.6,1069.5],[181.3,1059.7],[856.8,1052.2],[812.2,949.9],[839.4,930.2],[837.4,879.2],[701,606.6],[675.7,594.7],[152.8,974],[172.4,961.2]],"inner":"M356 201l-2 2-1-1 1-3 2-3 0-4-2 0-2 3-4 1-4 2-2-3 0-3-3-4-4-6-6 4-7 2-7-2-5-4-8-7-3-6-5-6-8-3 0-6-2-6-3-2-2-2-5 1-4-4-3-6-3 0-3-3-3-3-1-4 0-4M911 423l-1-5-1-3 1-4-2-2 3 0 5-4 3-4 1-1 4 2 5-2 3 0 3-3 0-3-3 2 0-6-3-2-1-4 4-5 2-5-8 0-6 3-4 1-3-1-12 5-5 3-11 4-4 0-3-2-1 1 1 3-9 7-5 5 0 4-4 3-8 2-3-1-12 1-6-3-4-1-3 2-13 4-5-1M696 405l-2-1-5 0-4 3-5-2-4 0-3-4M733 421l1 7-2 7-5 5M655 605l-2-6-4-1-2-1-1-4-3-1-2 2-2-2 1-2-2-2-4-1-5-4 3 0 3-3-2-4-3-2 1-2-4-2-1-3-6-4 0-5 3-2-2-1-10 0-4-5-4 0-2-4 2-5-2-3 6-1 0-3 4 1 0 3 3 2 4-3 0-2 4-2 6-2 5-1 0-4 3-3 6 3 3 1-1-3 3 1 2-4-2-2 2-1 2 2 5-2 0-3 2 1 1-2 2-1-1-3 3-2 3-6-2-4 4 1 1-3-1-4 1-4-2-6-2-2 0-4 2-2-1-3-2-2 1-1 6-4 4 2-1-2 0-5-5-3-1-3-3-2 2-4 5-5 3-2 3-3 4-3 0-2-3-3 0-2-4 1M908 409l-5 4-3-1-4 5-4 3-6 2-5 7-2 0-1-2-2 3-1 4-5 7-1 5 0 3-3 3-4 1 1-4-2 0-2 1 1 2-4 4-2 3-6 5 4 6-1 3-1 2-3 6-2 2 1 1-3 7-2 0-1 3 0 5-1 1-2 5-6 1-3-3-1 4-2 2-1 2-4 4-1 0-2-4-3 0-3-1 1-4-1-4-2-2M816 483l6-5 8-3 0-4-7-5 3-4-3 0-2-2-5-4-2 1-5 1 0-4 2-4-1-2 2-3-3-1-8 2-3-2-2 2-1 2-3 1 0-2-2-1-3 5 0 1-4 1-4 4-1 0-1-5-5 1 0-2-2-2-3 0-3 1-1-1-4 1-1-2-2 3 0-3-2-1-4 0-1 1-6 1-6 6-1 4 2 3-3 2-1 3-2 1M412 343l-2 3-2 0-4-4-3-2-1 2-4 0-1-1-4 1-2-5-3 0-4-3-1-2-2-2-5 2-2-4-4-3 0-1 4-1 2-3-4-1-5-3-5-7-4-2-5-7-2 1 1 5 0 3-3 2-5-2-4 2-1-3-1-5 0-4 2-6 4-3-6-4-3-3-3 1 0-1 8-4-3-3 1-2-2-6 3-5-1-2 1-3 5-4 3 0 8-5 3 0 4 3 3-1 7 1 2 4 4-1 0-1-3-5M891 467l-4-2 1-6-8 6-4 1-6-2-7 0-1 2 1 1-4 5-2 4-6-3M847 518l-3-1-4 1-3-2 0-11M812 530l1-4 1-1 1-12-1-2M255 209l5-1 2 2 3-4 3 0 2-2 3-2 2 3-7 6-2 1 1 2-3 4 10 5 3 5-1 1 4 10 3 8 4 1 2-4 1 0 2 4 5 3 1 6 1 3 4 4 2 2 0 2-4 1 0 1 3 3 1-1 3 4 0 8-1 1-2-3-3 1 0 3-6 3 3 2 0 2-3 2-3 0-2-4 0 3-2 0-3-1 0 2-2 5 1 4-8 4-3 0-3-3-2 2-4 0-5-1-4 5-1 3-2 1-2-5 2-2-2-3-1 1-2-4-3 1-3-3-3-1-3 1-2 2-5-2-20-1 2-6 0-2M229 300l1 4-2 2 0 2 4-1-1 7 1 4-2 2 3 4 1-2 3 0 2-1 3 1 2 3 3 0 1 2 3-1 1 1 4-2 1 2 2 1-1 2 2 5 2 1-1 3 4 11 6 8 3 0 3 3 4 6-2 0-3 2 3 1-3 5 2 4 4 0 2 2 1-2-2-6 1-2 6 0-2-2 5-2 1 2-1 2 2 1 1 3 4-2-1-3 7-5 3 4-1 3 1 7-1 4 0 3 5-3-1-2 3 0 5 0 2 10 4 5 5 3 2 4-3 3-3 1 2 2 5 2-8 3-2 2 0 2 8-3 2-2 9 1 4-2 5 2-2 1 0 2-3 1-1 4-2 0-3 1-3 3-4 3-3 1-6 4-3 0-4 4-3 1-1 1-6 4-6 6-3 0-3 3-2 4 2 10 4 3 4 2 4 0 6-1 3 0 2-3 3 0 1 6 1 2-2 4-5-1-6 1-5 2 1 5-3 3 2 2 4 1 2 3 1 4-5 2-1-2-2 0 0 7 2 4 0 2-4 1-3-3-1-2-2 1-1 2-3-2-7 0-2-3-2 1 0 7-4 3-1 3-6 3-2-1-1 4-3-1-1-2-3-2 2-4 3 2 3 0 3-5-2-2 2-4-2-1-1-4 2-2 3-1 0-3-4-6-3 1-7 1-8 0-1-2 1-2 0-3 2 2 3 0 2-2-4 1 0-4 1-2-6 0-2 6-3 1-5-3 0 5 4 0 0 4-3 1-3-4 0 4-2 5 4 3-2 3-1 3 4 1 1 4 2 4-2 4 0 4 1 4-2 5-2 2-5 2-3 2-1 3 0 2 4 1 2 1-3 3-5 1-4 0-1 1-3-4-3 0-1-3-5-4-2 1-3-4-3 1-3-1 0-5-2-2-2 1 0-3-3-3-2 0 1-4 1-2-2-6-3 3-6-7 2-4 3-2-4-1-1-4-2 1-3 5-6-1-2-3-4-1-4 2-1-3-2 0-3-3 2-2-4 1-3-1-2-2-3 2-3-1-1 2-2-2-4 1-3-1-6 1-4 1-6-2M223 554l1 6 2 0 1 3-2 5-4 2-3 3-4 0-1 1 3 3 4 0 0 2-3 1-2-1 0 5 2 5 0 4-3 0-4 3-4 1 1 7-3 1 3 4 5-2 7 0 3-1 0 2-6 3-2-1-3 3-1 3-4 1-1 2-2 2-5-2 2 3 2 0 6 5 1 4 0 3-3 4 0 2-3 2-3 0-5-4-1-2-2 3 1 0 2 4-4 6 2 3-1 3-4 0 0 2-3 1-2-3-2 2 0-3 2-1-1-3-6 4 2 3-6 1-2 1M174 648l2 0-1-3M114 636l-1 1M320 381l8-6-2-3 2-2 0-6-2-2 1-3-1-2-4-3-1-2 1-2-1-3-3-3 0-3-1-5-1-5-1-5 1-5-3-1 2-2-2-3 1-1 0-3 3-5 2-7 5-5 0-1 6-5 0-4-2-2-5 0-5-3-3-2 1-4-1-2-4-2-3-5-3-1-2 1M273 202l3-4-1-6-3-5 0-2 5 1 4-4 4-1 3-4 3-2 5-1 3 1 3 0M665 476l-2-1-4-1-2-2-4 5-4 0-1 4-2 0-3 4 0 4-1 3-1 6-4 0-1 3-4-2-2 1-4 0-3 2-2 5-5-3 0-4-4 0-2-5-3-2-3 2-3-3-3 0-3 4 1 3-3 1-2 2-4-1-4 1-4 2-2 3-1-1-3 1-3-1 0-2-3-2-3 2-1 2-3 0-2 3-2 0-5-5 0-3-4 0 0 2-3-1-2-5-4 3-4 0-3 2-6-1 1-7-1-2-3-1-2-2 0-6-1-2 0-4 2-2 13-7 4-4 8-7 2 0 1 3 3-1-1-2 2-1 4 2 4-2 0-1-3-3-3-1-2-2-3 1-4-5-3-2-2-5 6-1 0-5-5-2-4 0 5-3 1-4 10 1-3-4-2-1 0-4-3 0-3-2-1-5-3-4 0-2-3-4M525 501l-4 1 2 5-4 8-4 7-4 1-4 0-5-3-5-7 2-1 1-6-1-1 0-5 3-1-1-3-3-2-2 1-7-1 0 2-4 1 1-3-2 0 0-3-2 1 0-3-2 2-6-3-3-1-2-5-2 1-1-2-4 0-2-5-4 2 1 2-2 0-1-2-4 0 0 2-2 3 0 2-2 2-4-2-7-1 3-7-2-1-1 2-3 0 1 3-2 0-2-3-2 2-2-1 1 3-1 1-6 0 1-3 3-3 0-2-3-2-1-4-3 0-2 2-2 0-5 3-2 1 0 3-7 0-4-1-2 3-1-2-1 3-2 0 0-3 3-4-5 0 1-3-2 1 1 6-6-1-3 0 1-3-5 3 0-3 2-1 0-5-1-1-1-3-1 4-2 0 0-3-2 1 0 5-5-2-2 5 3 5 1 6 3 5 0 7 3-1 2 2 1 4 2 1-1 3-3 4-2 2-2-2-3-1-5-4-3 4-2-2 0-2-2-2-2-2 2-2-1-4-1-4-2-2 6-6 1-6-4-8 3-3 1-2 6-1 5-2 2-2-1-4 2-2 5-10-1-1 1-5 4-3-1-5-2-3-2-5-2 1-5-4-5 1-6-3-6 1M418 886l-5 0 0-2-3 0 1 2-3 2 0 1-4 3-2 0 0 2-2 0-1-2-4 0-2-2-2 1 0 3-4 3-2 0-3 3-3 0-4-2-2 2-1-1-5 1-2 2-2 7-3 1 0 2-2 2-3 0-4-4 1-3 3-1 0-1 4 1-1-3 3-4 1-5 0-3-2 1-4-1-1-2 1-7-6-1-3-3 0-4-2-2-4 2 1-5-2 2-3-1 0 2-6 5-5 1-1-3-1-2-3 0-5-2-2 2 1 2-3 1-2-1 1-4-2-4 0-1-2-3 3-1 1 4 4 2 5-1 2 4 2 0-2-5 0-3 4-2 0-3-3-1 1 3-4-2-1-2-3 0-4 4-4-1 0-2-2-2 3-2-1-2-3 1-2-3 0-4 1-4 1-4-3-3 1-3 3 1 6 2 2-1 1-4-1-6-2-1-2-5 1 0 0-4 3-2-2-4 0-3 4-3 2 0 8 0 6 2 7 0 1 0 7 2 5-4 0-3 2 1 3-2 3 0 3 1 2-1 3 2 3-2 1-2 5-4 5 1 2-1 0-3 0-5 1-3 5 0 3-2 7-2 1-1 5 1 1 2 1 0 3-4 1-2-2-2 2-4 5-2 2 2 2 4 5 3 3 0-1-3 1-2-4 0-3-2 1-3 1 1 2-2 3-1 3 2 5 1 1-1 1-3 3-2 5-1 2-3 7-1 2-2 2-7 3-5 5-2-1-3 6-3 4-1 3 0 3 1 3-1 1-4-2-2 2-3 0-4 3-4 2 0 0 3 3 4 0 3 1 0 1-2 4-2 0-2 3 0 1 2 4-1 0-3 2-2-2-3 0-1 3-4 3 0 6-4-3-4 5 1 0-4 2 2 3-4 4 7 1-3 1 0 2 5 2 2 5 0 3 1 5-1 3-3 2-2 1-3 1 0 4-2 2-2 3 1M419 884M483 775M467 734l-6 4-2-1-1 1-3 0 0-3 2 0 3-13 4-1 3-2 1-3 4-4 0-2 2-3 6-2 1-4 2-2 0-3-2-4-1-4 1-5-5-5 0-9-2 0-1-2-4-2 2-5 2-2 4 3 1-1 3 2 2 1 2 4 3-1 6 1 0 3 5-3-1-2 0-3-3 0-6-3 1-3-1-6 0-3-3-5 1-3 0-8 3 1 4-4 2-5 0-2 11-1 4 2 2 0 2-2 2-6 3 1 1-3-2-3 1-3 3-5 1-3 2-1 1-3-2-2 2-3-1-1 2-4 4-2 4-3 3-1 2-2-1-4 3 1 3 4 5 3 4-1 3-3 7 0 2-1 4 1 5-3 1 4 0 4-4 6 4 0 4 3 3-3 4-2 4 2 4 1 4-1 0 4 1 1 3-2 2-3 0-5 0-5-1-4 3-2 2 2 5 3 4 3 4 0 6 4M185 658l0 2-6 0-1-3M217 593l2 1 7-4 2 3 0 5 1 3 7 4 6 0 5 2 3 4 6 2 7 0 9 0 2-1 7 2 1 3 1 3-1 1 2 2 4 1 4-1 3-3 3-1 2-1-1-4 3-2 2-3 0-3 4-1 4-3 3-1 3 1 4-3 4 0 3 3 0 5-3 0-1 2 2 4 7 0 3-1 3 0 5-1 4-2 1-2 6-3 1 1 1 4 3-1 1 1 5 1 7-1 0-3 10-3 1-2 5 1 4 3 1 2 3-1 5 0 1 2 6-1 6-3 4 2 3 4 0 3 3 0 4 2 2-1-2 4-5 3-1 6 1 2 3 1 0 7-2 4 4 0 0 9-3 2-4 1 1 3 3 1 1 3-1 4-2 0-1 1 1 2-2 2 2 1 2-2 1 3 4 2 1 3 4 1 2 3 0 2-3 0 1 2-4 3-1-2-2 0-2-2-5 5-1 4-4 5 3 5-2 2-1 2-5 1-3-3-3-2 1-1-1-6-2 0 1-3 2-1-1-4 1-5-1-2-2-1-2-3-2-1-7 3-3 0-6-2-2 4-4-3-2 1-4-4-1-3-3-2-2 0-6-1-1 1-5-4 1 5 1 1-2 3-1 6-3 1-1 2-1 4-3 0-2-2-3 0-2 3-1 4-2 3 0 2 2 1 3 4-2 1-2 4-3 0-1 4-3 1-2 6 1 2-4 1-3-2-1-4-2 2 0 3-4 2-1 2-5 1-2 1 0 6-1 3-4 0 1 2-2 1-1 3-2-2-3 0-4 5-2 0 0 4 0 1 2 3-2 1-4-1-4 1-5 1-2-3-3 2-6-4-2 3 3 6-1 2 2 2-1 4-3-1-1 1-3 0-5 1-1 2-2 1-4-3-3 0-1 2-3 2 1 3-2 0-4 2-1 1 0 2-4 2 0-3-3 0-3 3-4 0 0 2 3 1 1 2-2 2 1 2 4 1 1 5-3 2 2 2-3 4-1 4-2 1-2-1-4 3 1 1-4 1-1-1-2-3-2-2-1 2-3 0M216 812l2 0 2 1 0 5 2 4 0 3-2 0 2 2-1 4-1 4-5 3M329 720l2 7-2 2 2 3 0 2-4 4 1 2-2 1-1 3 2 2 4 1 3-1-2 2-1 1-8 9 3 6-1 4-1 7 1 4-2 3-4 2 2 2 8 1 0 3-2 1 0 9-1 1M351 910l-5-3-2 1-4-2-3 0-1 4-2 2-3 1-1 3 1 3-1 4-4 3 1 2 6 0 3 3-3 5-6 2-2 4-2 1-3-2-5 1-1 1-3-2-3 1-3 6-2-1-7 0 0-2-3 0-1 1-1-2-2 0-5-4-3 0-1-4-3 2-4-1-2-2-1-2-4-1-3-2-4-5-1 0-2-3 1-3-1 0-2-2 0-2-5-1 0-2-3 0-3-3-3 1M292 946l-3 3-3 0 1 4 5 1 4 3-3 5 6 0 2-1 0 2 2 4-2 0 0 4 4 2 2 3 0 4-2 1 0 7 1 4 3 2 2 0 2-2 4-2 3 5-2 5 2 3-2 4 1 3-2 5 3 2 2-1 2 3-3 6-2 6-3 4 2 4 1 1 0 3-2 3 1 2 2 3-2 2-2 6-1 0M255 934l3-4-2 0-3 2 0 3M405 975l-2-2-3-1 1-3 4 0M403 941l-3-1-1-5 3 1 0 2 3-1M540 572l1-2 6-4 1-3 5-3-1-3-6-2-1 1-1-3-2-3 0-5-1-3-2 0 0-3 2-3-1-3-2 2-4 0-2-4 0-2-1-3-5-4-1-5-2-2-4 0M322 354l-4 2-1 1-3-1-1-2-6 0-1-2 3-4 0-5 4-2 5 0M305 268l0 4M502 520l-1 2-4 2 0 1-4 3-15-1-5-2-3 2-2 0-3-3-2 1 2 6-3 5 2 2 3-2 6 2 2 3 3 1 3 3-1 7-2 0-5 2 0 4-5 3 0 7-4 2 0 2-4 1-4 3-2-2-4 1-2-1-2 3 0 4-3 3-1 5-2-1-3 5 0 4-1 2-2 2-1 9-1 4M455 738l-5 0-3-1-3 2-2-2 0-5-2-4 1-2-2 0-2-2-3 1 1-2-3-6-3-5-3-2-5 1-1-4-2-1","states":[{"name":"Ladakh","d":"M337 84l3 2 3-2 3 1-2 8 4 8 1 5 2 4 2 7 3 3 8 2 5 3 1 2 4 2 2 3 0 3-2 2-6 3 0 4 1 4 1 5 0 8 1 4 3 3 6 3 5 0 6 1 1 1-1 4-2 1 1 4-2 1 2 1 7 9-6 8-4-2-1 2-6 2-1 4-5 1-5-4-2-7-2 2-6 1-3 1-2 2-1-1 1-3 2-3 0-4-2 0-2 3-4 1-4 2-2-3 0-3-3-4-4-6-6 4-7 2-7-2-5-4-8-7-3-6-5-6-8-3 0-6-2-6-3-2-2-2-5 1-4-4-3-6-3 0-3-3-3-3-1-4 0-4 8 3 6-1 6-4 2-3 3 1 5-1 4-3 5 1 4 0 3-3 1-5 4 1 3-3 1-5z","c":[33.88,77.64]},{"name":"Arunachal Pradesh","d":"M911 423l-1-5-1-3 1-4-2-2 3 0 5-4 3-4 1-1 4 2 5-2 3 0 3-3 0-3-3 2 0-6-3-2-1-4 4-5 2-5-8 0-6 3-4 1-3-1-12 5-5 3-11 4-4 0-3-2-1 1 1 3-9 7-5 5 0 4-4 3-8 2-3-1-12 1-6-3-4-1-3 2-13 4-5-1-1-3-1-2 0-3 3-6-2-5-2-1-6 1-4-1-2-3-1-4 2-4-2-3 3 0 2 2 3 0 1 3 3 0 1-2 3 0 6-3 2 2 3-2 6 0 3-2 2-3-3-4 4-4 3 0 4-3 8-2-1-4 3-3 1-3 4-3 6 0 8-1 2 1 2-6 9-3 3-4-3-3 5-4 4-1 3-3 3 1 2 5 9 1 5 2 1 1 4 1 4-1 1-6 3-1 4 1 1-5 4 1 3-1 6-1 2 4 2 1 2-1 1 1-1 3-5 2 1 6 1 0 4-3 3 1 2 4 2 3 1 4-3 1 0 1-6 7-1 2 2 1 7-2 5 0 7 4 6-1 7 5-1 5 2 4-1 3-4 0-5 6-2 1-4 4 0 1 1 6 8 11-1 1-3 0-6-3 0-2-3-4-5-1-3 3-3 0-9 1-4 3-4 6-4 1-2 3-3 1-1 2-4 1-3 4z","c":[28.04,94.66]},{"name":"Sikkim","d":"M696 405l-2-1-5 0-4 3-5-2-4 0-3-4 1-2-1-7 3-5 2-5 0-3-2-2 0-2 9-1 4-2 3-2 5 1 2 3 0 2 1 3-1 7-2 4 1 5 4 4-4 3z","c":[27.57,88.45]},{"name":"West Bengal","d":"M696 405l4 2 0 6 2-2 2 3 1-1 3 4 3 1 5-2 4 2 2 0 3 1 0 2 7 1 1-1 1 7-2 7-5 5-3 2 1 3-2 3-1-1-5 0-7-5-2-5 0-2-5-4-1 3 2 1 3 3-3 1-2-2-3 2-2-2-3 1 2-3-2-3-9-5 0-2-2 3 0 2 5 1 1 3-2 0-4 3 0 3-5 2-3 9 2 4 3-1 6 6 0 2 4 3 5 2 3-2 1 2 0 2 1 3 4 1-1 5-4-1-1 1-6-1-5 0-1 5-3 6-3 0-1-2-3 1 1 2-3 4-1 3 2 2 2 4 9 4 2 2 5 1 1-1 3 1 0 3-2 2 0 3 1 2 0 3-2 2-2 1-1 3-1 4 6 7 2 0-3 6 1 2 4 0 4 2-4 4 0 4 3 4-1 4 2 6 1 5 1 6 2 4-2 2 1 5-1 2-4-3 4 4 1 5 1 2-1 2-2 0-4-2-4 4-2-5 0-5 1-7-1 3-2 0 1-2-1-4-2 9 0 3 2 0-2 8-2 1 1-5-1-3 1-3-2-3 1 4-2 2 0 4-2 1-1-3-1 3-1-5-1-2 1 8-1 1-3-5 1-4-2-5 3-5-1-3-6-2-1-2-2-4-1-1 2 5 2 3 5 2-1 3-3 3-3 5-4 4-4 2-8 2-2-6-4-1-2-1-1-4-3-1-2 2-2-2 1-2-2-2-4-1-5-4 3 0 3-3-2-4-3-2 1-2-4-2-1-3-6-4 0-5 3-2-2-1-10 0-4-5-4 0-2-4 2-5-2-3 6-1 0-3 4 1 0 3 3 2 4-3 0-2 4-2 6-2 5-1 0-4 3-3 6 3 3 1-1-3 3 1 2-4-2-2 2-1 2 2 5-2 0-3 2 1 1-2 2-1-1-3 3-2 3-6-2-4 4 1 1-3-1-4 1-4-2-6-2-2 0-4 2-2-1-3-2-2 1-1 6-4 4 2-1-2 0-5-5-3-1-3-3-2 2-4 5-5 3-2 3-3 4-3 0-2-3-3 0-2-4 1 3-8 0-4-3-5-4-4 2-6 3 4 4 0 5 2 4-3 5 0zM701 605l1 3-2 0zM674 602l2-6 1 0 1 6-1 2-3 0zM693 594l1 0 0 5-2-2zM675 596l0-3 2 2z","c":[23.79,87.96]},{"name":"Assam","d":"M733 421l8-1 2-1 1-2 7-2 6 4 5 0 9 0 2-1 4 0 3 1 3-1 1-3 3 1 1 2 6 0 3-2 3 2 0-3 5 1 1-3 5 1 13-4 3-2 4 1 6 3 12-1 3 1 8-2 4-3 0-4 5-5 9-7-1-3 1-1 3 2 4 0 11-4 5-3 12-5 3 1 4-1 6-3 8 0-2 5-4 5 1 4 3 2 0 6 3-2 0 3-3 3-3 0-5 2-4-2-1 1-3 4-5 4-3 0-5 4-3-1-4 5-4 3-6 2-5 7-2 0-1-2-2 3-1 4-5 7-1 5 0 3-3 3-4 1 1-4-2 0-2 1 1 2-4 4-2 3-6 5 4 6-1 3-1 2-3 6-2 2 1 1-3 7-2 0-1 3 0 5-1 1-2 5-6 1-3-3-1 4-2 2-1 2-4 4-1 0-2-4-3 0-3-1 1-4-1-4-2-2 3-8-1-4 1-1 4 3 4-1 0-3-4-3 6-5 8-3 0-4-7-5 3-4-3 0-2-2-5-4-2 1-5 1 0-4 2-4-1-2 2-3-3-1-8 2-3-2-2 2-1 2-3 1 0-2-2-1-3 5 0 1-4 1-4 4-1 0-1-5-5 1 0-2-2-2-3 0-3 1-1-1-4 1-1-2-2 3 0-3-2-1-4 0-1 1-6 1-6 6-1 4 2 3-3 2-1 3-2 1 1-7-2-8 2-3-3-4-2-4-1-2 5-5 2-7z","c":[26.36,92.82]},{"name":"Uttarakhand","d":"M412 343l-2 3-2 0-4-4-3-2-1 2-4 0-1-1-4 1-2-5-3 0-4-3-1-2-2-2-5 2-2-4-4-3 0-1 4-1 2-3-4-1-5-3-5-7-4-2-5-7-2 1 1 5 0 3-3 2-5-2-4 2-1-3-1-5 0-4 2-6 4-3-6-4-3-3-3 1 0-1 8-4-3-3 1-2-2-6 3-5-1-2 1-3 5-4 3 0 8-5 3 0 4 3 3-1 7 1 2 4 4-1 0-1-3-5 1 1 5-7 2 0 4 5 2 6 2 2 1 3 2 1 4 3 5-2 3 1 2 2 4 2 2 2 3 0 2 3-2 2 1 2-1 2 5 1 7 3 1 0 5 2 2 3 7 3 1 1-3 2-1-2-2 3-6 6-3 1-3 6-3 2-1 2 1 3-5 7 2 4-2 7-3 1-1 5-2 2z","c":[30.16,79.2]},{"name":"Nagaland","d":"M911 423l-2 0-3 2-1 4-1 1 0 3 0 5 1 2 0 3 2 2-2 4-3 1 1 7-2 1-3 4-3 4-4 1-4-2 1-6-8 6-4 1-6-2-7 0-1 2 1 1-4 5-2 4-6-3 1-3-4-6 6-5 2-3 4-4-1-2 2-1 2 0-1 4 4-1 3-3 0-3 1-5 5-7 1-4 2-3 1 2 2 0 5-7 6-2 4-3 4-5 3 1 5-4 2 2-1 4 1 3z","c":[26.06,94.45]},{"name":"Manipur","d":"M891 467l-1 2-2 6 0 2 4 2 1 4-4 10-3 1-1 4-2 2-3 7-1 1-3 12-3 5-4-2-3-1-3 0-2-2-4-1-5 2-3-4-2 1-3-1-4 1-3-2 0-11 2-5 1-1 0-5 1-3 2 0 3-7-1-1 2-2 3-6 1-2 6 3 2-4 4-5-1-1 1-2 7 0 6 2 4-1 8-6-1 6z","c":[24.73,93.86]},{"name":"Mizoram","d":"M847 518l1 5 1 6 2 3-2 12 0 7-3 4-1 0-2-1-2 1 1 5-3 4 0 3 1 2 0 4 2 4 0 5-1 3-4-1 1 3-2 2 0 2-4-1-6-4-1 4-2 2-2-5 2-2-2-11-1-8-2-2 0-4-3-3 0-8 1-4-4-11 0-4 1-4 1-1 1-12-1-2 3 0 2 4 1 0 4-4 1-2 2-2 1-4 3 3 6-1 0 11 3 2 4-1z","c":[23.29,92.82]},{"name":"Tripura","d":"M812 530l-2 2-1-3-5 3-2-2-1 2 1 6-5 4-2 4 2 6-3 4-4 2-2-4-2-5-3-3 0 3 0 4-2-2-1-6-2-6-2-5 1-3-1-2 1 0 1-4 0-2 3-3 1 0 1-4 6 1 2-1 0-4 2 2 2 0 0-3 2 1 2 2 2-7 6-2 0-4 2-1 2 2 1 4-1 4 3 1 1 2-1 12-1 1z","c":[23.75,91.73]},{"name":"Meghalaya","d":"M816 483l-2-2-3-1-4-2-3-1-9 1-2 1-3-1-4 1-7-3-14 3-3-1-7 0-5 0-8-2-7-3-2 0-2-3 1-2 2-1 1-3 3-2-2-3 1-4 6-6 6-1 1-1 4 0 2 1 0 3 2-3 1 2 4-1 1 1 3-1 3 0 2 2 0 2 5-1 1 5 1 0 4-4 4-1 0-1 3-5 2 1 0 2 3-1 1-2 2-2 3 2 8-2 3 1-2 3 1 2-2 4 0 4 5-1 2-1 5 4 2 2 3 0-3 4 7 5 0 4-8 3z","c":[25.54,91.29]},{"name":"Punjab","d":"M255 209l5-1 2 2 3-4 3 0 2-2 3-2 2 3-7 6-2 1 1 2-3 4 10 5 3 5-1 1 4 10 3 8 4 1 2-4 1 0 2 4 5 3 1 6 1 3 4 4 2 2 0 2-4 1 0 1 3 3 1-1 3 4 0 8-1 1-2-3-3 1 0 3-6 3 3 2 0 2-3 2-3 0-2-4 0 3-2 0-3-1 0 2-2 5 1 4-8 4-3 0-3-3-2 2-4 0-5-1-4 5-1 3-2 1-2-5 2-2-2-3-1 1-2-4-3 1-3-3-3-1-3 1-2 2-5-2-20-1 2-6 0-2-2-5-2-1 7-7 0-2 4-3 3-5 2-4 3 0 1-2 2 0 3-4 2-1-3-1-2-2 1-5 3-6-2-6-2-4 2-5 4-4 3 0 2-3 4-1 3-2 4 0 1-1 3-1 2-4z","c":[30.85,75.4]},{"name":"Rajasthan","d":"M211 291l0 2-2 6 20 1 1 4-2 2 0 2 4-1-1 7 1 4-2 2 3 4 1-2 3 0 2-1 3 1 2 3 3 0 1 2 3-1 1 1 4-2 1 2 2 1-1 2 2 5 2 1-1 3 4 11 6 8 3 0 3 3 4 6-2 0-3 2 3 1-3 5 2 4 4 0 2 2 1-2-2-6 1-2 6 0-2-2 5-2 1 2-1 2 2 1 1 3 4-2-1-3 7-5 3 4-1 3 1 7-1 4 0 3 5-3-1-2 3 0 5 0 2 10 4 5 5 3 2 4-3 3-3 1 2 2 5 2-8 3-2 2 0 2 8-3 2-2 9 1 4-2 5 2-2 1 0 2-3 1-1 4-2 0-3 1-3 3-4 3-3 1-6 4-3 0-4 4-3 1-1 1-6 4-6 6-3 0-3 3-2 4 2 10 4 3 4 2 4 0 6-1 3 0 2-3 3 0 1 6 1 2-2 4-5-1-6 1-5 2 1 5-3 3 2 2 4 1 2 3 1 4-5 2-1-2-2 0 0 7 2 4 0 2-4 1-3-3-1-2-2 1-1 2-3-2-7 0-2-3-2 1 0 7-4 3-1 3-6 3-2-1-1 4-3-1-1-2-3-2 2-4 3 2 3 0 3-5-2-2 2-4-2-1-1-4 2-2 3-1 0-3-4-6-3 1-7 1-8 0-1-2 1-2 0-3 2 2 3 0 2-2-4 1 0-4 1-2-6 0-2 6-3 1-5-3 0 5 4 0 0 4-3 1-3-4 0 4-2 5 4 3-2 3-1 3 4 1 1 4 2 4-2 4 0 4 1 4-2 5-2 2-5 2-3 2-1 3 0 2 4 1 2 1-3 3-5 1-4 0-1 1-3-4-3 0-1-3-5-4-2 1-3-4-3 1-3-1 0-5-2-2-2 1 0-3-3-3-2 0 1-4 1-2-2-6-3 3-6-7 2-4 3-2-4-1-1-4-2 1-3 5-6-1-2-3-4-1-4 2-1-3-2 0-3-3 2-2-4 1-3-1-2-2-3 2-3-1-1 2-2-2-4 1-3-1-6 1-4 1-6-2-6-11-1-5-4-6-3-5 1-7-1-3-9 1-3-1-2-3-3-3-2-4 1-4 1-3 1-7 0-6-3-2-8 0-5-4-5-2-2-2 2-9 2-5 9-9 2-3 4-4 2-7 4-4 4-4 4-1 3 2 3 2 0 3 2 4 4 2 3-1 8-4 5-1 8-1 10-3 1-5 3-5 6-5 1-3 2-8 4-5 17-9 5-7 6-12 5-15 6-3 6-1z","c":[26.59,73.84]},{"name":"Gujarat","d":"M116 495l6 2 4-1 6-1 3 1 4-1 2 2 1-2 3 1 3-2 2 2 3 1 4-1-2 2 3 3 2 0 1 3 4-2 4 1 2 3 6 1 3-5 2-1 1 4 4 1-3 2-2 4 6 7 3-3 2 6-1 2-1 4 2 0 3 3 0 3 2-1 2 2 0 5 3 1 3-1 3 4 2-1 5 4 1 3 3 0 3 4 1 6 2 0 1 3-2 5-4 2-3 3-4 0-1 1 3 3 4 0 0 2-3 1-2-1 0 5 2 5 0 4-3 0-4 3-4 1 1 7-3 1 3 4 5-2 7 0 3-1 0 2-6 3-2-1-3 3-1 3-4 1-1 2-2 2-5-2 2 3 2 0 6 5 1 4 0 3-3 4 0 2-3 2-3 0-5-4-1-2-2 3 1 0 2 4-4 6 2 3-1 3-4 0 0 2-3 1-2-3-2 2 0-3 2-1-1-3-6 4 2 3-6 1-2 1 1-7 3-4 2 0-1-3 1-1 0-8 2-1-4-3 1-2-3-5 3 0-1-3-4 2 1-3-4 1 3-3-3-2-2-4 3-1 3-3-5 3 1-3 4-2 2-3 4-1 7-3 0-1-7 3-4 1-6-1-2 1-1-2 1-4 2-3 3-1-3-1-2 2-2-2 2-6 3-2 3 1 4-2-10-2-3 2-2-1 0-4-3 4-2-1-1 2 3 0 0 5-2 3-4 1 1 5-3-2 1 2-3-1 0 3 5-1 2 3 2 2-1 7-5 5 0 4-4 3-2 0-5 3-2 0-4 3 0-1-4 4-5 1-6 3-4 1-1 1-4 0-10-4-7-4-9-8-3-4-4-4-1-3-2-1-4-4-2-1-6-6 0-2-2 0-4-4-7-8-2-3 1-4 4-3 0 3 4 0-1 3 1 1 5-2 4 0 2-4 0 3 2 1 3-2 1-3 2 2 6-4 7-1 4-7 2-5 5-4-2-4-2 2 0 5-2 0-3-2-1 1-3-1 0 2-9 3-4 4-5-1-8-2-3-1-7-4-5-2-6-4-2-2 0-3-3 0 2-2-6-4 2-3-1-1-1-3 4-2 9-7-6 2-1 2-6 3-3 4-6-1 1-1 0-1 1 0 1 1 0-1 1 0-1-1-1-3-1 0 0-1 0-1 3-2 5-3 10 0 0-12 3-1 1 3 2-3 2 3 3-1 3 1 4-1 10 0 3 3 3 1 7 0 3-2 2-3 4-1 6-3 3-1 1 5 2 2 5 0 3-1 0-1 2-2 3 0 3-2-4-2-1-4 1-2z","c":[22.71,71.56]},{"name":"Himachal Pradesh","d":"M356 201l3 5-1 0 1 7 2 1 4 6 3 3-2 8 2 4 3 2-4 4 2 2-1 4 2 2 3 0 3 5 0 1-4 1-2-4-7-1-3 1-4-3-3 0-8 5-3 0-5 4-1 3 1 2-3 5 2 6-1 2 3 3-8 4 0 1-2-2-5 0-5-3-3-2 1-4-1-2-4-2-3-5-3-1-2 1-4-4-1-3-1-6-5-3-2-4-1 0-2 4-4-1-3-8-4-10 1-1-3-5-10-5 3-4-1-2 2-1 7-6-2-3 3-4-1-6-3-5 0-2 5 1 4-4 4-1 3-4 3-2 5-1 3 1 3 0 8 7 5 4 7 2 7-2 6-4 4 6 3 4 0 3 2 3 4-2 4-1 2-3 2 0 0 4-2 3-1 3 1 1z","c":[31.93,77.22]},{"name":"Jammu and Kashmir","d":"M223 190l0-6-1-2-5-1-5-5 0-4 4-3 2-6-1-2-5-4 0-4 2-3 3 0 3-3 1-2-1-2-9 0-2-3 3-4-2-5-4-1-1-1 3-6 2-2 0-3 1-1 5-1 6-3 4 0 8 3 12 2 6 0 5 3 0 4 1 4 3 3 3 3 3 0 3 6 4 4 5-1 2 2 3 2 2 6 0 6 8 3 5 6 3 6-3 0-3-1-5 1-3 2-3 4-4 1-4 4-5-1 0 2 3 5 1 6-3 4-3 2-2 2-3 0-3 4-2-2-5 1-3-3-6-2-4 0-2-1-4 1-2-2-1-3 2-10-2 3-3 1-4-2-3 0z","c":[33.56,75.08]},{"name":"Bihar","d":"M675 431l0-2 0-1 4-1 0 2 3 3 0 2-4 3-3 3-3 2-5 5-2 4 3 2 1 3 5 3 0 5 1 2-4-2-6 4-1 1 2 2 1 3-2 2-2-1-4-1-2-2-4 5-4 0-1 4-2 0-3 4 0 4-1 3-1 6-4 0-1 3-4-2-2 1-4 0-3 2-2 5-5-3 0-4-4 0-2-5-3-2-3 2-3-3-3 0-3 4 1 3-3 1-2 2-4-1-4 1-4 2-2 3-1-1-3 1-3-1 0-2-3-2-3 2-1 2-3 0-2 3-2 0-5-5 0-3-4 0 0 2-3-1-2-5-4 3-4 0-3 2-6-1 1-7-1-2-3-1-2-2 0-6-1-2 0-4 2-2 13-7 4-4 8-7 2 0 1 3 3-1-1-2 2-1 4 2 4-2 0-1-3-3-3-1-2-2-3 1-4-5-3-2-2-5 6-1 0-5-5-2-4 0 5-3 1-4 10 1-3-4-2-1 0-4-3 0-3-2-1-5-3-4 0-2-3-4 0-3 5-1 3-2 4 2 2 3 10 1 3 5-1 7 5 0 4 2 3 4 5 0 1 3 3 1 10-4 3 1 1 6 4 3 6-3 6 3 3-1 7 3 7 4 3-1 2-2 6-3 1 5 2 2 3-1 3 2 1-2 4 0 4 1 6-2 3-1 4 4z","c":[25.66,85.6]},{"name":"Uttar Pradesh","d":"M536 398l3 4 0 2 3 4 1 5 3 2 3 0 0 4 2 1 3 4-10-1-1 4-5 3 4 0 5 2 0 5-6 1 2 5 3 2 4 5 3-1 2 2 3 1 3 3 0 1-4 2-4-2-2 1 1 2-3 1-1-3-2 0-8 7-4 4-13 7-2 2 0 4 1 2 0 6 2 2 3 1 1 2-1 7-4 1 2 5-4 8-4 7-4 1-4 0-5-3-5-7 2-1 1-6-1-1 0-5 3-1-1-3-3-2-2 1-7-1 0 2-4 1 1-3-2 0 0-3-2 1 0-3-2 2-6-3-3-1-2-5-2 1-1-2-4 0-2-5-4 2 1 2-2 0-1-2-4 0 0 2-2 3 0 2-2 2-4-2-7-1 3-7-2-1-1 2-3 0 1 3-2 0-2-3-2 2-2-1 1 3-1 1-6 0 1-3 3-3 0-2-3-2-1-4-3 0-2 2-2 0-5 3-2 1 0 3-7 0-4-1-2 3-1-2-1 3-2 0 0-3 3-4-5 0 1-3-2 1 1 6-6-1-3 0 1-3-5 3 0-3 2-1 0-5-1-1-1-3-1 4-2 0 0-3-2 1 0 5-5-2-2 5 3 5 1 6 3 5 0 7 3-1 2 2 1 4 2 1-1 3-3 4-2 2-2-2-3-1-5-4-3 4-2-2 0-2-2-2-2-2 2-2-1-4-1-4-2-2 6-6 1-6-4-8 3-3 1-2 6-1 5-2 2-2-1-4 2-2 5-10-1-1 1-5 4-3-1-5-2-3-2-5-2 1-5-4-5 1-6-3-6 1 0-2 2-1-5-2-4 2-9-1-2 2-8 3 0-2 2-2 8-3-5-2-2-2 3-1 3-3-2-4-5-3-4-5-2-10 8-6-2-3 2-2 0-6-2-2 1-3-1-2-4-3-1-2 1-2-1-3-3-3 0-3-1-5-1-5-1-5 1-5-3-1 2-2-2-3 1-1 0-3 3-5 2-7 5-5 0-1 6-5 0-4 3-1 3 3 6 4-4 3-2 6 0 4 1 5 1 3 4-2 5 2 3-2 0-3-1-5 2-1 5 7 4 2 5 7 5 3 4 1-2 3-4 1 0 1 4 3 2 4 5-2 2 2 1 2 4 3 3 0 2 5 4-1 1 1 4 0 1-2 3 2 4 4 2 0 2-3 5 3 4 4 5 2 0-4 5 2 4 4 3 1 1 2 3 0 0 2 5 1 5 9 3-1 2 3 5 3 1 0 8 5 3-2 3 0 11 9 5 0 4-1 2 2 1 5 4 1 4 1 4 0 6 4 2-3 0-2 8 1z","c":[26.93,80.57]},{"name":"Andhra Pradesh","d":"M441 807l0 2-3-3 1-1zM419 884l-1-2-4-5-3 4 2 4 5 1-5 0 0-2-3 0 1 2-3 2 0 1-4 3-2 0 0 2-2 0-1-2-4 0-2-2-2 1 0 3-4 3-2 0-3 3-3 0-4-2-2 2-1-1-5 1-2 2-2 7-3 1 0 2-2 2-3 0-4-4 1-3 3-1 0-1 4 1-1-3 3-4 1-5 0-3-2 1-4-1-1-2 1-7-6-1-3-3 0-4-2-2-4 2 1-5-2 2-3-1 0 2-6 5-5 1-1-3-1-2-3 0-5-2-2 2 1 2-3 1-2-1 1-4-2-4 0-1-2-3 3-1 1 4 4 2 5-1 2 4 2 0-2-5 0-3 4-2 0-3-3-1 1 3-4-2-1-2-3 0-4 4-4-1 0-2-2-2 3-2-1-2-3 1-2-3 0-4 1-4 1-4-3-3 1-3 3 1 6 2 2-1 1-4-1-6-2-1-2-5 1 0 0-4 3-2-2-4 0-3 4-3 2 0 8 0 6 2 7 0 1 0 7 2 5-4 0-3 2 1 3-2 3 0 3 1 2-1 3 2 3-2 1-2 5-4 5 1 2-1 0-3 0-5 1-3 5 0 3-2 7-2 1-1 5 1 1 2 1 0 3-4 1-2-2-2 2-4 5-2 2 2 2 4 5 3 3 0-1-3 1-2-4 0-3-2 1-3 1 1 2-2 3-1 3 2 5 1 1-1 1-3 3-2 5-1 2-3 7-1 2-2 2-7 3-5 5-2-1-3 6-3 4-1 3 0 3 1 3-1 1-4-2-2 2-3 0-4 3-4 2 0 0 3 3 4 0 3 1 0 1-2 4-2 0-2 3 0 1 2 4-1 0-3 2-2-2-3 0-1 3-4 3 0 6-4-3-4 5 1 0-4 2 2 3-4 4 7 1-3 1 0 2 5 2 2 5 0 3 1 5-1 3-3 2-2 1-3 1 0 4-2 2-2 3 1-4 7-1 0-3 5-4 5-9 9-2 4-10 4-6 3-5 5-1 4-4 5-3 1 1 1-5 2-6 4-6 3-8 4-6 6-1 4 0 2 3 0 0 2-2 8-3 2-7 4-4 1-4 2-8-2-3 1 0-1-3 0-2 2-3 9 0 2-6 5 1 2-4-4-3 6 0-4-1-1-3-1-4 1-7 3-3 4-2 6-3 6-2 8 0 2 2 11 2 1 1 4-1 7-1 3 0 4 1 5 2 5 0 5 2 6z","c":[15.72,79.9]},{"name":"Odisha","d":"M655 605l-4 2-5 0-4 3-5 5-3 5 0 4 4 8 1 6-7 6-1 1-1 4 3-1-3 4-7 3-1 3-2 3 0 1-4-3-4 0 7 4-3 2-7 2-2 0-9 3-9 3-1-1 4-2 1-4-4-1-8 6-4 7 1 2 2-2 0-2 2-2 2 0 3-2 0 2-2 2-5 4-4 3-6 6-3 3-3-1-2 2-4 2-1 0-1 3-2 2-3 3-5 1-3-1-5 0-2-2-2-5-1 0-1 3-4-7-3 4-2-2 0 4-5-1 3 4-6 4-3 0-3 4 0 1 2 3-2 2 0 3-4 1-1-2-3 0 0 2-4 2-1 2-1 0 0-3-3-4 0-3-2 0-3 4 0 4-2 3 2 2-1 4-3 1-3-1-3 0-4 1-6 3-6 4-2-1-1 1-3 0 0-3 2 0 3-13 4-1 3-2 1-3 4-4 0-2 2-3 6-2 1-4 2-2 0-3-2-4-1-4 1-5-5-5 0-9-2 0-1-2-4-2 2-5 2-2 4 3 1-1 3 2 2 1 2 4 3-1 6 1 0 3 5-3-1-2 0-3-3 0-6-3 1-3-1-6 0-3-3-5 1-3 0-8 3 1 4-4 2-5 0-2 11-1 4 2 2 0 2-2 2-6 3 1 1-3-2-3 1-3 3-5 1-3 2-1 1-3-2-2 2-3-1-1 2-4 4-2 4-3 3-1 2-2-1-4 3 1 3 4 5 3 4-1 3-3 7 0 2-1 4 1 5-3 1 4 0 4-4 6 4 0 4 3 3-3 4-2 4 2 4 1 4-1 0 4 1 1 3-2 2-3 0-5 0-5-1-4 3-2 2 2 5 3 4 3 4 0 6 4 5 4 4 1 2 2-1 2 2 2 2-2 3 1 1 4 2 1 4 1z","c":[20.52,84.4]},{"name":"Dadra and Nagar Haveli and Daman and Diu","d":"M114 636l-1 1 1-1zM174 648l0-3 1 0 1 3zM185 658l0 2-6 0-1-3-2-3 6-4 1 3-2 1 0 3 2-2z","c":[20.2,72.99]},{"name":"Maharashtra","d":"M203 809l-2-1 0-2-2-3-3-3-2-3-1-5-2-5-1-7 0-4-1-5 0-5 0-3-2-7 1 0-3-5 1-2-2-3 0-5-4-8 1-2-2-3 0-5 3 0-1-2-2 0-2-3 0-6-2-5 0-3 2-2 2 2 1-1-1-2-3-1 3-4 0-5-2 1 0 3-2 2-2 3 0-3 1-7-2 1 1-6 6 1 1 3 1-2-2-1-6-2-2-4 5-2-3 0-3-3-1-4 2 1 0-3-2 1-1-3 2-8 2-1 6-1 1 3 6 0 0-2 3-1 0-2 4 0 1-3-2-3 4-6-2-4-1 0 2-3 1 2 5 4 3 0 3-2 0-2 3-4 0-3-1-4-6-5-2 0-2-3 5 2 2-2 1-2 4-1 1-3 3-3 2 1 6-3 0-2-3 1-7 0-5 2-3-4 3-1-1-7 4-1 4-3 3 0 2 1 7-4 2 3 0 5 1 3 7 4 6 0 5 2 3 4 6 2 7 0 9 0 2-1 7 2 1 3 1 3-1 1 2 2 4 1 4-1 3-3 3-1 2-1-1-4 3-2 2-3 0-3 4-1 4-3 3-1 3 1 4-3 4 0 3 3 0 5-3 0-1 2 2 4 7 0 3-1 3 0 5-1 4-2 1-2 6-3 1 1 1 4 3-1 1 1 5 1 7-1 0-3 10-3 1-2 5 1 4 3 1 2 3-1 5 0 1 2 6-1 6-3 4 2 3 4 0 3 3 0 4 2 2-1-2 4-5 3-1 6 1 2 3 1 0 7-2 4 4 0 0 9-3 2-4 1 1 3 3 1 1 3-1 4-2 0-1 1 1 2-2 2 2 1 2-2 1 3 4 2 1 3 4 1 2 3 0 2-3 0 1 2-4 3-1-2-2 0-2-2-5 5-1 4-4 5 3 5-2 2-1 2-5 1-3-3-3-2 1-1-1-6-2 0 1-3 2-1-1-4 1-5-1-2-2-1-2-3-2-1-7 3-3 0-6-2-2 4-4-3-2 1-4-4-1-3-3-2-2 0-6-1-1 1-5-4 1 5 1 1-2 3-1 6-3 1-1 2-1 4-3 0-2-2-3 0-2 3-1 4-2 3 0 2 2 1 3 4-2 1-2 4-3 0-1 4-3 1-2 6 1 2-4 1-3-2-1-4-2 2 0 3-4 2-1 2-5 1-2 1 0 6-1 3-4 0 1 2-2 1-1 3-2-2-3 0-4 5-2 0 0 4 0 1 2 3-2 1-4-1-4 1-5 1-2-3-3 2-6-4-2 3 3 6-1 2 2 2-1 4-3-1-1 1-3 0-5 1-1 2-2 1-4-3-3 0-1 2-3 2 1 3-2 0-4 2-1 1 0 2-4 2 0-3-3 0-3 3-4 0 0 2 3 1 1 2-2 2 1 2 4 1 1 5-3 2 2 2-3 4-1 4-2 1-2-1-4 3 1 1-4 1-1-1-2-3-2-2-1 2z","c":[19.46,76.09]},{"name":"Goa","d":"M215 838l-1-1-1-3-3-3 1-3-2-6-4-2 5 0-4-1 0-2-2-1-2-5 1-2 3 0 1-2 2 2 2 3 1 1 4-1 2 0 2 1 0 5 2 4 0 3-2 0 2 2-1 4-1 4z","c":[15.35,74.05]},{"name":"Karnataka","d":"M240 910l0-3 3-1-4 0-4-22 0-6-1 1-2-8-3-4-4-15 1 0-2-3-2 1-1-6-5-3 4-3-1-1-2 2-2-1 5-3 1-4 1-4-2-2 2 0 0-3-2-4 0-5-2-1-2 0-1-1 4-3 2 1 2-1 1-4 3-4-2-2 3-2-1-5-4-1-1-2 2-2-1-2-3-1 0-2 4 0 3-3 3 0 0 3 4-2 0-2 1-1 4-2 2 0-1-3 3-2 1-2 3 0 4 3 2-1 1-2 5-1 3 0 1-1 3 1 1-4-2-2 1-2-3-6 2-3 6 4 3-2 2 3 5-1 4-1 4 1 2-1-2-3 0-1 0-4 2 0 4-5 3 0 2 2 1-3 2-1-1-2 4 0 1-3 0-6 2-1 5-1 1-2 4-2 0-3 2-2 1 4 3 2 4-1 2 7-2 2 2 3 0 2-4 4 1 2-2 1-1 3 2 2 4 1 3-1-2 2-1 1-8 9 3 6-1 4-1 7 1 4-2 3-4 2 2 2 8 1 0 3-2 1 0 9-1 1-8 0-2 0-4 3 0 3 2 4-3 2 0 4-1 0 2 5 2 1 1 6-1 4-2 1-6-2-3-1-1 3 3 3-1 4-1 4 0 4 2 3 3-1 1 2-3 2 2 2 0 2 4 1 4-4 3 0 1 2 4 2-1-3 3 1 0 3-4 2 0 3 2 5-2 0-2-4-5 1-4-2-1-4-3 1 2 3 0 1 2 4-1 4 2 1 3-1-1-2 2-2 5 2 3 0 1 2 1 3 5-1 6-5 0-2 3 1 2-2-1 5 4-2 2 2 0 4 3 3 6 1-1 7 1 2 4 1 2-1 0 3-1 5-3 4 1 3-4-1 0 1-3 1-1 3-5-3-2 1-4-2-3 0-1 4-2 2-3 1-1 3 1 3-1 4-4 3 1 2 6 0 3 3-3 5-6 2-2 4-2 1-3-2-5 1-1 1-3-2-3 1-3 6-2-1-7 0 0-2-3 0-1 1-1-2-2 0-5-4-3 0-1-4-3 2-4-1-2-2-1-2-4-1-3-2-4-5-1 0-2-3 1-3-1 0-2-2 0-2-5-1 0-2-3 0-3-3z","c":[14.71,76.16]},{"name":"Kerala","d":"M253 935l-1-1-2-6-6-11-4-7 3-1 3 3 3 0 0 2 5 1 0 2 2 2 1 0-1 3 2 3 1 0 4 5 3 2 4 1 1 2 2 2 4 1 3-2 1 4 3 0 5 4 2 0 1 2-3 3-3 0 1 4 5 1 4 3-3 5 6 0 2-1 0 2 2 4-2 0 0 4 4 2 2 3 0 4-2 1 0 7 1 4 3 2 2 0 2-2 4-2 3 5-2 5 2 3-2 4 1 3-2 5 3 2 2-1 2 3-3 6-2 6-3 4 2 4 1 1 0 3-2 3 1 2 2 3-2 2-2 6-1 0-4-2-10-13-2-2-3-3 2-3-2 2-6-13-2-6-1-13 1 1 1 5 1-4 1 5-1 5 3 1 2-1-3-1 0-4-1-3 0-3-1-2-3-2-2-5 1 5-2-4 0-3 2-1-1-2-1 3-4-11-4-8-3-11-5-11-2-2-3-7-8-8 3 0 0-2-2 1-1-3 3-4-2 0-3 2z","c":[10.42,76.43]},{"name":"Puducherry","d":"M255 934l-2 1 0-3 3-2 2 0zM405 969l-1 1 1 5-2-2-3-1 1-3zM405 937l-1 2-1 2-3-1-1-5 3 1 0 2z","c":[11.96,78.88]},{"name":"Tamil Nadu","d":"M405 975l0 15 0 3-7-2 4 3-6-2 0-1-4 1-2-1-3 2-3 4 2 4-3 2-3 6-4 4-2 7 1 2 3 3 7 1 2-1 4 5-5-3-4-1-2 1-5-1-3 1-8 4-5 1-7 5-2 3-1 4-1 3 1 2-1 4-2 3-9 5-1 2-4 1-4 2-7-2-6-4 0-1 1 0 2-6 2-2-2-3-1-2 2-3 0-3-1-1-2-4 3-4 2-6 3-6-2-3-2 1-3-2 2-5-1-3 2-4-2-3 2-5-3-5-4 2-2 2-2 0-3-2-1-4 0-7 2-1 0-4-2-3-4-2 0-4 2 0-2-4 0-2-2 1-6 0 3-5-4-3-5-1-1-4 3 0 3-3 1-1 3 0 0 2 7 0 2 1 3-6 3-1 3 2 1-1 5-1 3 2 2-1 2-4 6-2 3-5-3-3-6 0-1-2 4-3 1-4-1-3 1-3 3-1 2-2 1-4 3 0 4 2 2-1 5 3 4 4 3 0 2-2 0-2 3-1 2-7 2-2 5-1 1 1 2-2 4 2 3 0 3-3 2 0 4-3 0-3 2-1 2 2 4 0 1 2 2 0 0-2 2 0 4-3 0-1 3-2-1-2 3 0 0 2 5 0 2 1 1 3-1 5-1 4-1 8-1 6-2 6-10 16 0 2-3 1 0-2-3-1 1 5 3 1 0 1-2 7 2 6-3 4 3-2 1 0 1 6 0 6-4 0-1 3 3 1zM419 884l1 3-1-3z","c":[11.01,78.4]},{"name":"Lakshadweep","d":"M168 984l0-1 0 1zM180 1060l1 0-1 0zM172 962l0-1 0 1z","c":[10.12,72.83]},{"name":"Andaman and Nicobar Islands","d":"M867 1101l0 2-1 5-2 2-2-6-3-3-1 0 1-5 4-2 2 1zM861 1090l-3 3-2-2 4-4zM851 1070l1 2-3 1-2-3 0-1 3-1zM855 1069l1 2-3-2zM854 1068l-3-5 3-2-1 3zM841 1061l-1 0-1-2 1-2zM830 1028l1 3-1 1-2-1-1-2 2-2zM823 976l0 4-1 1 1 2-2 2-5-1 2-3-2-1 0-4 2-2 3-2zM826 955l-1 2-2-1 2-2 0-2 2 2zM838 937l1 2-4-3 1-2zM840 929l0 3-1-1zM828 903l0 3-2 2 0-5zM838 892l0 5-1 3-2-1 0 4-1-1-1 3 2 1 0 3 1 3 0 2 0 4-2 3-2 0 2 3-1 4-2 3-2 2-1 4 2 0 0 3-2 6 1 2-2 4-3-4 0-3-2-1 0-5 1-1 1 1 1-8 1-3 1 1 3-1-3-5 1-8 2-2-2-1 0-4 2-2 0-5 2-7-1-3 4-8 3-1 1 6-2 2z","c":[11.12,92.98]},{"name":"Jharkhand","d":"M519 515l4-8-2-5 4-1 6 1 3-2 4 0 4-3 2 5 3 1 0-2 4 0 0 3 5 5 2 0 2-3 3 0 1-2 3-2 3 2 0 2 3 1 3-1 1 1 2-3 4-2 4-1 4 1 2-2 3-1-1-3 3-4 3 0 3 3 3-2 3 2 2 5 4 0 0 4 5 3 2-5 3-2 4 0 2-1 4 2 1-3 4 0 1-6 1-3 0-4 3-4 2 0 1-4 4 0 4-5 2 2 4 1 2 1 0 4 2 2 2 6-1 4 1 4-1 3-4-1 2 4-3 6-3 2 1 3-2 1-1 2-2-1 0 3-5 2-2-2-2 1 2 2-2 4-3-1 1 3-3-1-6-3-3 3 0 4-5 1-6 2-4 2 0 2-4 3-3-2 0-3-4-1 0 3-6 1 2 3-2 5 2 4 4 0 4 5 10 0 2 1-3 2 0 5 6 4 1 3 4 2-1 2 3 2 2 4-3 3-3 0-6-4-4 0-4-3-5-3-2-2-3 2 1 4 0 5 0 5-2 3-3 2-1-1 0-4-4 1-4-1-4-2-4 2-3 3-4-3-4 0 4-6 0-4-1-4-5 3-4-1-2 1-7 0-3 3-4 1-5-3-3-4-3-1 1-2 6-4 1-3 5-3-1-3-6-2-1 1-1-3-2-3 0-5-1-3-2 0 0-3 2-3-1-3-2 2-4 0-2-4 0-2-1-3-5-4-1-5-2-2z","c":[23.64,85.53]},{"name":"Delhi","d":"M318 341l0 3 3 3 1 3-1 2 1 2-4 2-1 1-3-1-1-2-6 0-1-2 3-4 0-5 4-2z","c":[28.66,77.11]},{"name":"Chandigarh","d":"M305 268l0 4-1 1-3-3 0-1z","c":[30.74,76.77]},{"name":"Madhya Pradesh","d":"M502 520l-1 2-4 2 0 1-4 3-15-1-5-2-3 2-2 0-3-3-2 1 2 6-3 5 2 2 3-2 6 2 2 3 3 1 3 3-1 7-2 0-5 2 0 4-5 3 0 7-4 2 0 2-4 1-4 3-2-2-4 1-2-1-2 3 0 4-3 3-1 5-2-1-3 5 0 4-1 2-2 2-1 9-1 4-2 1-4-2-3 0 0-3-3-4-4-2-6 3-6 1-1-2-5 0-3 1-1-2-4-3-5-1-1 2-10 3 0 3-7 1-5-1-1-1-3 1-1-4-1-1-6 3-1 2-4 2-5 1-3 0-3 1-7 0-2-4 1-2 3 0 0-5-3-3-4 0-4 3-3-1-3 1-4 3-4 1 0 3-2 3-3 2 1 4-2 1-3 1-3 3-4 1-4-1-2-2 1-1-1-3-1-3-7-2-2 1-9 0-7 0-6-2-3-4-5-2-6 0-7-4-1-3 0-5-2-3-7 4-2-1 0-4-2-5 0-5 2 1 3-1 0-2-4 0-3-3 1-1 4 0 3-3 4-2 2-5-1-3-2 0-1-6 1-1 4 0 5-1 3-3-2-1-4-1 0-2 1-3 3-2 5-2 2-2 2-5-1-4 0-4 2-4-2-4-1-4-4-1 1-3 2-3-4-3 2-5 0-4 3 4 3-1 0-4-4 0 0-5 5 3 3-1 2-6 6 0-1 2 0 4 4-1-2 2-3 0-2-2 0 3-1 2 1 2 8 0 7-1 3-1 4 6 0 3-3 1-2 2 1 4 2 1-2 4 2 2-3 5-3 0-3-2-2 4 3 2 1 2 3 1 1-4 2 1 6-3 1-3 4-3 0-7 2-1 2 3 7 0 3 2 1-2 2-1 1 2 3 3 4-1 0-2-2-4 0-7 2 0 1 2 5-2-1-4-2-3-4-1-2-2 3-3-1-5 5-2 6-1 5 1 2-4-1-2-1-6-3 0-2 3-3 0-6 1-4 0-4-2-4-3-2-10 2-4 3-3 3 0 6-6 6-4 1-1 3-1 4-4 3 0 6-4 3-1 4-3 3-3 3-1 2 0 1-4 3-1 6-1 6 3 5-1 5 4 2-1 2 5 2 3 1 5-4 3-1 5 1 1-5 10-2 2 1 4-2 2-5 2-6 1-1 2-3 3 4 8-1 6-6 6 2 2 1 4 1 4-2 2 2 2 2 2 0 2 2 2 3-4 5 4 3 1 2 2 2-2 3-4 1-3-2-1-1-4-2-2-3 1 0-7-3-5-1-6-3-5 2-5 5 2 0-5 2-1 0 3 2 0 1-4 1 3 1 1 0 5-2 1 0 3 5-3-1 3 3 0 6 1-1-6 2-1-1 3 5 0-3 4 0 3 2 0 1-3 1 2 2-3 4 1 7 0 0-3 2-1 5-3 2 0 2-2 3 0 1 4 3 2 0 2-3 3-1 3 6 0 1-1-1-3 2 1 2-2 2 3 2 0-1-3 3 0 1-2 2 1-3 7 7 1 4 2 2-2 0-2 2-3 0-2 4 0 1 2 2 0-1-2 4-2 2 5 4 0 1 2 2-1 2 5 3 1 6 3 2-2 0 3 2-1 0 3 2 0-1 3 4-1 0-2 7 1 2-1 3 2 1 3-3 1 0 5 1 1-1 6-2 1z","c":[23.54,78.29]},{"name":"Chhattisgarh","d":"M519 515l4 0 2 2 1 5 5 4 1 3 0 2 2 4 4 0 2-2 1 3-2 3 0 3 2 0 1 3 0 5 2 3 1 3 1-1 6 2 1 3-5 3-1 3-6 4-1 2 1 4-2 2-3 1-4 3-4 2-2 4 1 1-2 3 2 2-1 3-2 1-1 3-3 5-1 3 2 3-1 3-3-1-2 6-2 2-2 0-4-2-11 1 0 2-2 5-4 4-3-1 0 8-1 3 3 5 0 3 1 6-1 3 6 3 3 0 0 3 1 2-5 3 0-3-6-1-3 1-2-4-2-1-3-2-1 1-4-3-2 2-2 5 4 2 1 2 2 0 0 9 5 5-1 5 1 4 2 4 0 3-2 2-1 4-6 2-2 3 0 2-4 4-1 3-3 2-4 1-3 13-2 0 0 3-5 0-3-1-3 2-2-2 0-5-2-4 1-2-2 0-2-2-3 1 1-2-3-6-3-5-3-2-5 1-1-4-2-1 1-2 2-2-3-5 4-5 1-4 5-5 2 2 2 0 1 2 4-3-1-2 3 0 0-2-2-3-4-1-1-3-4-2-1-3-2 2-2-1 2-2-1-2 1-1 2 0 1-4-1-3-3-1-1-3 4-1 3-2 0-9-4 0 2-4 0-7-3-1-1-2 1-6 5-3 2-4 1-4 1-9 2-2 1-2 0-4 3-5 2 1 1-5 3-3 0-4 2-3 2 1 4-1 2 2 4-3 4-1 0-2 4-2 0-7 5-3 0-4 5-2 2 0 1-7-3-3-3-1-2-3-6-2-3 2-2-2 3-5-2-6 2-1 3 3 2 0 3-2 5 2 15 1 4-3 0-1 4-2 1-2 5 3 4 0 4-1z","c":[21.24,82.02]},{"name":"Haryana","d":"M330 284l0 4-6 5 0 1-5 5-2 7-3 5 0 3-1 1 2 3-2 2 3 1-1 5 1 5 1 5 1 5-5 0-4 2 0 5-3 4 1 2 6 0 1 2 3 1 1-1 4-2 4 3 1 2-1 3 2 2 0 6-2 2 2 3-8 6-5 0-3 0 1 2-5 3 0-3 1-4-1-7 1-3-3-4-7 5 1 3-4 2-1-3-2-1 1-2-1-2-5 2 2 2-6 0-1 2 2 6-1 2-2-2-4 0-2-4 3-5-3-1 3-2 2 0-4-6-3-3-3 0-6-8-4-11 1-3-2-1-2-5 1-2-2-1-1-2-4 2-1-1-3 1-1-2-3 0-2-3-3-1-2 1-3 0-1 2-3-4 2-2-1-4 1-7-4 1 0-2 2-2-1-4 5 2 2-2 3-1 3 1 3 3 3-1 2 4 1-1 2 3-2 2 2 5 2-1 1-3 4-5 5 1 4 0 2-2 3 3 3 0 8-4-1-4 2-5 0-2 3 1 2 0 0-3 2 4 3 0 3-2 0-2-3-2 6-3 0-3 3-1 2 3 1-1 0-8-3-4 0-4 0-2-2-2 2-1 3 1 3 5 4 2 1 2-1 4 3 2 5 3 5 0z","c":[29.21,76.34]},{"name":"Telangana","d":"M329 720l-1-2 2-6 3-1 1-4 3 0 2-4 2-1-3-4-2-1 0-2 2-3 1-4 2-3 3 0 2 2 3 0 1-4 1-2 3-1 1-6 2-3-1-1-1-5 5 4 1-1 6 1 2 0 3 2 1 3 4 4 2-1 4 3 2-4 6 2 3 0 7-3 2 1 2 3 2 1 1 2-1 5 1 4-2 1-1 3 2 0 1 6-1 1 3 2 3 3 5-1 2 1 1 4 5-1 3 2 3 5 3 6-1 2 3-1 2 2 2 0-1 2 2 4 0 5 2 2 3-2 3 1 5 0 3 0 1-1 2 1 6-4 1 3-5 2-3 5-2 7-2 2-7 1-2 3-5 1-3 2-1 3-1 1-5-1-3-2-3 1-2 2-1-1-1 3 3 2 4 0-1 2 1 3-3 0-5-3-2-4-2-2-5 2-2 4 2 2-1 2-3 4-1 0-1-2-5-1-1 1-7 2-3 2-5 0-1 3 0 5 0 3-2 1-5-1-5 4-1 2-3 2-3-2-2 1-3-1-3 0-3 2-2-1 0 3-5 4-7-2-1 0-7 0-6-2 1-1 0-9 2-1 0-3-8-1-2-2 4-2 2-3-1-4 1-7 1-4-3-6 8-9 1-1 2-2-3 1-4-1-2-2 1-3 2-1-1-2 4-4 0-2-2-3 2-2z","c":[17.79,79.05]}]};
+  const GAZ = "panaji,15.49,73.82,22;simla,31.1,77.17,14;gurgaon,28.45,77.02,34;sonipat,29,77.02,34;rohtak,28.9,76.58,34;hisar,29.17,75.73,34;bhiwani,28.81,76.13,34;ambala,30.32,76.82,34;sopore,34.3,74.47,15;silvassa,20.27,73.02,20;kalyan,19.25,73.16,21;bhusawal,21.02,75.83,21;jorhat,26.75,94.22,4;hoshiarpur,31.52,75.98,11;ajmer,26.45,74.64,12;hathras,27.6,78.05,17;sitapur,27.63,80.75,17;pilibhit,28.64,79.81,17;budaun,28.03,79.09,17;firozabad,27.15,78.39,17;mathura,27.5,77.67,17;bulandshahr,28.41,77.85,17;hapur,28.74,77.76,17;muzaffarnagar,29.49,77.7,17;gangtok,27.33,88.62,2;diu,20.72,70.99,20;pathankot,32.27,75.72,14;sirsa,29.49,75.03,34;panipat,29.4,76.97,34;karnal,29.68,76.97,34;baramula,34.2,74.35,15;proddatur,14.75,78.57,18;nandyal,15.52,78.48,18;hindupur,13.78,77.49,18;tirupati,13.65,79.42,18;ongole,15.56,80.05,18;vizianagaram,18.12,83.5,18;rajahmundry,17.03,81.79,18;machilipatnam,16.2,81.18,18;khammam,17.28,80.16,35;chirala,15.86,80.34,18;karimnagar,18.46,79.11,35;nizamabad,18.67,78.1,35;kollam,8.9,76.57,24;alappuzha,9.5,76.37,24;puri,19.82,85.9,19;sambalpur,21.47,83.97,19;raurkela,22.23,84.83,19;kavaratti,10.56,72.64,27;mandya,12.57,76.92,23;kolar,13.13,78.13,23;shivamogga,13.93,75.56,23;raichur,16.21,77.36,23;hosapete,15.28,76.38,23;bidar,17.92,77.52,23;sangli,16.86,74.58,21;parbhani,19.27,76.76,21;malegaon,20.56,74.53,21;portblair,11.67,92.74,28;tezpur,26.63,92.8,4;silchar,24.79,92.79,4;kohima,25.67,94.12,6;shillong,25.57,91.88,10;abohar,30.12,74.29,11;patiala,30.32,76.38,11;bhilwara,25.35,74.64,12;pali,25.79,73.33,12;tonk,26.15,75.79,12;sikar,27.61,75.14,12;bikaner,28.03,73.33,12;bharatpur,27.25,77.5,12;alwar,27.55,76.6,12;fatehpur,25.88,80.8,17;faizabad,26.75,82.17,17;bahraich,27.62,81.67,17;mirzapur,25.15,82.57,17;jhansi,25.45,78.56,17;shahjahanpur,27.88,79.91,17;rampur,28.82,79.02,17;bareilly,28.35,79.42,17;etawah,26.79,79.01,17;dehradun,30.32,78.05,5;haora,22.58,88.33,3;alipurduar,26.48,89.57,3;haldia,22.03,88.06,3;bhatpara,22.85,88.52,3;medinipur,22.33,87.15,3;siliguri,26.72,88.46,3;purnia,25.79,87.48,16;muzaffarpur,26.12,85.38,16;aurangabad,24.77,84.38,16;bilaspur,22.09,82.16,33;burhanpur,21.3,76.13,32;ujjain,23.19,75.79,32;ratlam,23.35,75.03,32;sagar,23.85,78.75,32;vellore,12.92,79.15,26;tiruvannamalai,12.26,79.1,26;rajapalaiyam,9.42,77.58,26;cuddalore,11.72,79.77,26;karur,10.95,78.08,26;kanchipuram,12.83,79.72,26;tirunelveli,8.73,77.69,26;nagercoil,8.18,77.43,26;thanjavur,10.77,79.15,26;kumbakonam,10.98,79.4,26;valparai,10.32,76.97,26;tiruppur,11.08,77.33,26;daman,20.42,72.85,20;navsari,20.85,72.92,13;bhuj,23.25,69.81,13;bhavnagar,21.78,72.13,13;gandhinagar,23.3,72.64,13;itanagar,27.1,93.62,1;aizawl,23.71,92.72,8;agartala,23.84,91.28,9;kakinada,16.97,82.24,18;warangal,18.01,79.58,35;brahmapur,19.32,84.8,19;vijayapura,16.84,75.71,23;bhiwandi,19.35,73.13,21;latur,18.4,76.57,21;ahmednagar,19.11,74.75,21;chandrapur,19.97,79.3,21;amravati,20.95,77.77,21;dhule,20.9,74.77,21;dibrugarh,27.48,94.9,4;imphal,24.8,93.95,7;udaipur,24.6,73.73,12;gorakhpur,26.75,83.38,17;barddhaman,23.25,87.86,3;krishnanagar,23.38,88.53,3;gaya,24.8,85,16;porbandar,21.67,69.67,13;nellore,14.44,79.99,18;kurnool,15.83,78.03,18;guntur,16.33,80.45,18;tumakuru,13.33,77.1,23;davangere,14.47,75.92,23;ballari,15.15,76.92,23;belagavi,15.87,74.51,23;tuticorin,8.82,78.13,26;dindigul,10.38,78,26;chandigarh,30.72,76.78,31;jammu,32.71,74.84,15;sholapur,17.67,75.9,21;aurangabad,19.9,75.32,21;nasik,20,73.78,21;dispur,26.14,91.77,4;jullundur,31.34,75.57,11;allahabad,25.46,81.84,17;moradabad,28.84,78.75,17;ghaziabad,28.66,77.41,17;agra,27.17,78.01,17;aligarh,27.89,78.06,17;meerut,29,77.7,17;dhanbad,23.8,86.42,29;gwalior,26.23,78.18,32;vadodara,22.31,73.18,13;rajkot,22.31,70.8,13;faridabad,28.44,77.31,34;srinagar,34.1,74.81,15;vijayawada,16.52,80.63,18;thiruvananthapuram,8.5,76.95,24;kochi,10.02,76.22,24;cuttack,20.47,85.89,19;hubballi,15.36,75.12,23;mangaluru,12.9,74.85,23;mysuru,12.31,76.66,23;kalaburagi,17.35,76.82,23;kolhapur,16.7,74.22,21;nanded,19.17,77.3,21;akola,20.71,77.01,21;guwahati,26.16,91.77,4;ludhiana,30.93,75.87,11;kota,25.18,75.83,12;jodhpur,26.29,73.01,12;lucknow,26.86,80.91,17;saharanpur,29.97,77.55,17;ranchi,23.37,85.33,29;bhagalpur,25.23,86.98,16;raipur,21.24,81.63,33;jabalpur,23.18,79.95,32;indore,22.72,75.86,32;puducherry,11.93,79.83,25;salem,11.67,78.18,26;tiruchirappalli,10.81,78.69,26;leh,34.16,77.57,0;amaravati,16.53,80.52,18;kozhikode,11.25,75.77,24;bhubaneswar,20.27,85.83,19;jamshedpur,22.79,86.2,29;vishakhapatnam,17.73,83.3,18;amritsar,31.64,74.87,11;varanasi,25.33,83,17;asansol,23.69,86.98,3;bhilai,21.22,81.43,33;bhopal,23.25,77.41,32;madurai,9.92,78.12,26;coimbatore,11,76.95,26;delhi,28.67,77.23,30;hyderabad,17.4,78.48,35;pune,18.53,73.85,21;nagpur,21.17,79.09,21;jaipur,26.92,75.81,12;kanpur,26.46,80.32,17;patna,25.63,85.13,16;chennai,13.09,80.28,26;ahmedabad,23.03,72.58,13;surat,21.2,72.84,13;newdelhi,28.6,77.2,30;bengaluru,12.97,77.56,23;mumbai,19.02,72.86,21;kolkata,22.5,88.32,3;jamnagar,22.47,70.06,13;junagadh,21.52,70.46,13;anand,22.56,72.95,13;bharuch,21.7,72.98,20;mehsana,23.6,72.38,13;morbi,22.82,70.84,13;nadiad,22.69,72.86,13;vapi,20.37,72.9,13;valsad,20.61,72.93,13;gandhidham,23.08,70.13,13;surendranagar,22.73,71.64,13;palanpur,24.17,72.43,13;godhra,22.78,73.61,13;amreli,21.6,71.22,13;botad,22.17,71.67,13;patan,23.85,72.13,13;veraval,20.91,70.37,13;dahod,22.84,74.25,13;ankleshwar,21.63,73,13;kalol,23.25,72.5,13;himmatnagar,23.6,72.97,13;gondal,21.96,70.8,13;jetpur,21.75,70.62,13;deesa,24.26,72.19,13;bardoli,21.12,73.11,13;halol,22.5,73.47,13;sanand,22.99,72.38,13;dholka,22.73,72.44,13;thane,19.22,72.98,21;navimumbai,19.03,73.03,21;pimprichinchwad,18.63,73.8,21;vasaivirar,19.39,72.84,21;mirabhayandar,19.29,72.85,21;panvel,18.99,73.12,21;jalgaon,21,75.56,21;satara,17.68,74,21;ratnagiri,16.99,73.3,21;ulhasnagar,19.22,73.16,21;dombivli,19.22,73.09,21;wardha,20.74,78.6,21;yavatmal,20.39,78.13,21;osmanabad,18.18,76.04,21;baramati,18.15,74.58,21;udupi,13.34,74.75,23;hassan,13.01,76.1,23;chitradurga,14.23,76.4,23;dharwad,15.46,75.01,23;erode,11.34,77.72,26;hosur,12.74,77.83,26;kanyakumari,8.08,77.54,26;ooty,11.41,76.7,26;namakkal,11.22,78.17,26;sivakasi,9.45,77.8,26;tambaram,12.92,80.12,26;avadi,13.12,80.1,26;thrissur,10.53,76.21,24;kannur,11.87,75.37,24;palakkad,10.79,76.65,24;kottayam,9.59,76.52,24;malappuram,11.07,76.07,24;kasaragod,12.5,74.99,24;pathanamthitta,9.26,76.79,24;ernakulam,9.98,76.3,24;anantapur,14.68,77.6,18;kadapa,14.47,78.82,18;eluru,16.71,81.1,18;srikakulam,18.3,83.9,18;secunderabad,17.44,78.5,35;mahbubnagar,16.74,78,35;nalgonda,17.05,79.27,35;adilabad,19.67,78.53,35;ramagundam,18.8,79.45,35;siddipet,18.1,78.85,35;noida,28.54,77.39,17;greaternoida,28.47,77.5,17;ayodhya,26.8,82.2,17;gonda,27.13,81.96,17;azamgarh,26.07,83.18,17;ballia,25.76,84.15,17;basti,26.8,82.73,17;deoria,26.5,83.78,17;jaunpur,25.75,82.69,17;unnao,26.55,80.49,17;raebareli,26.23,81.23,17;sultanpur,26.26,82.07,17;lakhimpur,27.95,80.78,17;hardoi,27.4,80.13,17;mainpuri,27.23,79.02,17;etah,27.56,78.66,17;banda,25.48,80.33,17;orai,25.99,79.45,17;lalitpur,24.69,78.42,17;bijnor,29.37,78.13,17;amroha,28.9,78.47,17;sambhal,28.58,78.57,17;shamli,29.45,77.31,17;baghpat,28.94,77.22,17;modinagar,28.83,77.58,17;loni,28.75,77.29,17;vrindavan,27.58,77.7,17;haridwar,29.95,78.16,5;rishikesh,30.09,78.27,5;roorkee,29.87,77.89,5;haldwani,29.22,79.51,5;nainital,29.39,79.45,5;rudrapur,28.98,79.4,5;kashipur,29.21,78.96,5;dharamshala,32.22,76.32,14;manali,32.24,77.19,14;solan,30.91,77.1,14;mandi,31.71,76.93,14;kullu,31.96,77.11,14;baddi,30.96,76.79,14;mohali,30.7,76.72,11;bathinda,30.21,74.95,11;firozpur,30.92,74.61,11;moga,30.82,75.17,11;kapurthala,31.38,75.38,11;phagwara,31.22,75.77,11;rajpura,30.48,76.59,11;zirakpur,30.64,76.82,11;khanna,30.7,76.22,11;sangrur,30.25,75.84,11;barnala,30.38,75.55,11;panchkula,30.69,76.86,34;yamunanagar,30.13,77.27,34;kurukshetra,29.97,76.88,34;rewari,28.2,76.62,34;jind,29.32,76.31,34;kaithal,29.8,76.4,34;bahadurgarh,28.69,76.92,34;palwal,28.14,77.33,34;fatehabad,29.52,75.45,34;manesar,28.36,76.94,34;sriganganagar,29.9,73.88,12;jhunjhunu,28.13,75.4,12;chittorgarh,24.88,74.62,12;barmer,25.75,71.39,12;jaisalmer,26.92,70.91,12;beawar,26.1,74.32,12;kishangarh,26.59,74.86,12;hanumangarh,29.58,74.33,12;churu,28.3,74.95,12;sawaimadhopur,26.02,76.35,12;banswara,23.55,74.44,12;dungarpur,23.84,73.71,12;nagaur,27.2,73.73,12;mountabu,24.59,72.71,12;neemrana,27.99,76.39,12;bhiwadi,28.21,76.86,12;rewa,24.53,81.3,32;satna,24.58,80.83,32;dewas,22.97,76.05,32;katni,23.83,80.39,32;singrauli,24.2,82.67,32;chhindwara,22.06,78.94,32;vidisha,23.52,77.81,32;khandwa,21.82,76.35,32;mandsaur,24.07,75.07,32;neemuch,24.47,74.87,32;morena,26.5,78,32;bhind,26.56,78.79,32;shivpuri,25.42,77.66,32;guna,24.65,77.31,32;narmadapuram,22.75,77.72,32;itarsi,22.61,77.76,32;damoh,23.83,79.44,32;chhatarpur,24.92,79.58,32;durg,21.19,81.28,33;korba,22.35,82.69,33;rajnandgaon,21.1,81.03,33;jagdalpur,19.08,82.02,33;ambikapur,23.12,83.2,33;raigarh,21.9,83.4,33;darbhanga,26.15,85.9,16;begusarai,25.42,86.13,16;arrah,25.56,84.66,16;katihar,25.54,87.58,16;munger,25.38,86.47,16;chhapra,25.78,84.73,16;hajipur,25.69,85.21,16;sasaram,24.95,84.03,16;bettiah,26.8,84.5,16;motihari,26.65,84.92,16;saharsa,25.88,86.6,16;sitamarhi,26.59,85.49,16;biharsharif,25.2,85.52,16;buxar,25.56,83.98,16;kishanganj,26.1,87.95,3;bokaro,23.67,86.15,29;deoghar,24.48,86.7,29;hazaribagh,23.99,85.36,29;giridih,24.19,86.3,29;dumka,24.27,87.25,29;ramgarh,23.63,85.52,29;durgapur,23.55,87.32,3;kharagpur,22.33,87.32,3;englishbazar,25,88.14,3;baharampur,24.1,88.25,3;jalpaiguri,26.52,88.72,3;darjeeling,27.04,88.26,3;kalyani,22.97,88.43,3;barasat,22.72,88.48,3;habra,22.84,88.63,3;bally,22.65,88.34,3;bidhannagar,22.58,88.41,3;newtown,22.58,88.47,3;serampore,22.75,88.34,3;chandannagar,22.87,88.38,3;coochbehar,26.32,89.45,3;bankura,23.23,87.07,3;purulia,23.33,86.36,3;balasore,21.49,86.93,19;baripada,21.94,86.72,19;bhadrak,21.06,86.5,19;jharsuguda,21.86,84.01,19;angul,20.84,85.1,19;koraput,18.81,82.71,19;nagaon,26.35,92.68,4;tinsukia,27.49,95.36,4;bongaigaon,26.48,90.56,4;dimapur,25.91,93.73,6;tura,25.51,90.22,10;pasighat,28.07,95.33,1;naharlagun,27.1,93.69,1;margao,15.28,73.96,22;vascodagama,15.4,73.81,22;mapusa,15.59,73.81,22;ponda,15.4,74.01,22;anantnag,33.73,75.15,15;kathua,32.37,75.52,15;udhampur,32.92,75.14,15;kargil,34.56,76.13,0;karaikal,10.92,79.84,25";
+  const W = G.W, H = G.H, RAD = Math.PI / 180;
+  const CITY_ALIAS = {
+    bangalore:"bengaluru", bengaluruurban:"bengaluru", bombay:"mumbai", calcutta:"kolkata", madras:"chennai", gurugram:"gurgaon", baroda:"vadodara",
+    mysore:"mysuru", mangalore:"mangaluru", hubli:"hubballi", hublidharwad:"hubballi", belgaum:"belagavi", gulbarga:"kalaburagi", bellary:"ballari",
+    shimoga:"shivamogga", bijapur:"vijayapura", tumkur:"tumakuru", hospet:"hosapete", cochin:"kochi", trivandrum:"thiruvananthapuram",
+    calicut:"kozhikode", quilon:"kollam", alleppey:"alappuzha", trichy:"tiruchirappalli", tiruchi:"tiruchirappalli", thoothukudi:"tuticorin",
+    pondicherry:"puducherry", vizag:"vishakhapatnam", visakhapatnam:"vishakhapatnam", rajamahendravaram:"rajahmundry", prayagraj:"allahabad",
+    benares:"varanasi", banaras:"varanasi", shimla:"simla", jalandhar:"jullundur", nashik:"nasik", solapur:"sholapur", howrah:"haora",
+    bardhaman:"barddhaman", burdwan:"barddhaman", berhampur:"brahmapur", rourkela:"raurkela", chhatrapatisambhajinagar:"aurangabad",
+    dharashiv:"osmanabad", ahilyanagar:"ahmednagar", sahibzadaajitsinghnagar:"mohali", sasnagar:"mohali", kanpurnagar:"kanpur",
+    pimpri:"pimprichinchwad", chinchwad:"pimprichinchwad", vasai:"vasaivirar", virar:"vasaivirar", kalyandombivli:"kalyan",
+    saltlake:"bidhannagar", saltlakecity:"bidhannagar", malda:"englishbazar", berhampore:"baharampur", udhagamandalam:"ooty",
+    kanniyakumari:"kanyakumari", panjim:"panaji", madgaon:"margao", vasco:"vascodagama", gauhati:"guwahati", bhubaneshwar:"bhubaneswar",
+    nayaraipur:"raipur", poona:"pune", tirupur:"tiruppur", tanjore:"thanjavur", mahesana:"mehsana", morvi:"morbi", hoshangabad:"narmadapuram",
+    navimumbaipanvelraigad:"navimumbai", gautambuddhnagar:"noida", faridabadcity:"faridabad", leh:"leh", newdelhi:"newdelhi"
+  };
+  const DEV = [["mobile","Mobile","phone","var(--c1)"],["desktop","Desktop","monitor","var(--c3)"],["tablet","Tablet","tablet","var(--c2)"]];
+  const S = {days:0, sel:"", view:null, back:null, vb:null, t0:0, keys:null, all:false, ro:null, sheet:null, moved:false, wt:0};
+  let CUR = null, IDX = null, DN = null, CTL = null;
+
+  const arr = x => Array.isArray(x) ? x : [];
+  const known = t => !!t && t !== "Unknown";
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+  const reduce = () => { try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+  function hash(s){
+    let h = 2166136261;
+    for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function project(lat, lon){
+    return [G.k * lon * RAD + G.tx, G.ty - G.k * Math.log(Math.tan(Math.PI / 4 + lat * RAD / 2))];
+  }
+  function index(){
+    if(IDX) return IDX;
+    IDX = new Map();
+    GAZ.split(";").forEach(r => {
+      const p = r.split(",");
+      const o = {lat:+p[1], lon:+p[2], st:G.states[+p[3]].name};
+      const l = IDX.get(p[0]);
+      if(l) l.push(o); else IDX.set(p[0], [o]);
+    });
+    return IDX;
+  }
+  function locate(p){
+    if(p.country !== "IN") return null;
+    const st = StatesBoard.canon(p.region);
+    if(p.lat != null && p.lon != null && p.lat > 5 && p.lat < 38 && p.lon > 67 && p.lon < 99) return {lat:p.lat, lon:p.lon, how:"exact", st};
+    const c = norm(p.city);
+    if(c && c !== "unknown"){
+      const l = index().get(CITY_ALIAS[c] || c);
+      if(l){
+        const hit = l.find(x => x.st === st) || l[0];
+        return {lat:hit.lat, lon:hit.lon, how:"city", st:st || hit.st};
+      }
+    }
+    const s = st && G.states.find(x => x.name === st);
+    if(!s) return null;
+    if(!c || c === "unknown") return {lat:s.c[0], lon:s.c[1], how:"state", st};
+    const h = hash(c), a = (h % 360) * RAD, r = 0.08 + ((h >>> 9) % 100) / 100 * 0.22;
+    return {lat:s.c[0] + Math.sin(a) * r, lon:s.c[1] + Math.cos(a) * r, how:"state", st};
+  }
+  function countryName(code){
+    if(!known(code)) return "";
+    if(code === "IN") return "India";
+    try{
+      DN = DN || new Intl.DisplayNames(["en"], {type:"region"});
+      return DN.of(code) || code;
+    }catch(e){ return code; }
+  }
+
+  function placesOf(v){
+    const num = DB.num;
+    if(Array.isArray(v.places)) return v.places.map(p => ({
+      country:String(p.country || "Unknown"), region:String(p.region || "Unknown"), city:String(p.city || "Unknown"),
+      views:num(p.views), visitors:num(p.visitors), live:num(p.live),
+      lat:typeof p.lat === "number" ? p.lat : null, lon:typeof p.lon === "number" ? p.lon : null,
+      devices:p.devices && typeof p.devices === "object" ? p.devices : {}, pages:arr(p.pages), referrers:arr(p.referrers),
+      days:arr(p.days).map(num), firstAt:num(p.firstAt), lastAt:num(p.lastAt), recent:arr(p.recent), full:true
+    })).filter(p => p.views > 0);
+    const map = new Map();
+    const get = (country, region, city) => {
+      const k = country + "|" + region + "|" + city;
+      if(!map.has(k)) map.set(k, {country, region, city, views:0, visitors:0, live:0, lat:null, lon:null, devices:{}, pages:[], referrers:[],
+        days:[], firstAt:0, lastAt:0, recent:[], full:false, seen:0, pg:{}});
+      return map.get(k);
+    };
+    arr(v.topCities).forEach(x => {
+      const s = String(x.label || "Unknown");
+      const i = s.lastIndexOf(", ");
+      const city = i > 0 ? s.slice(0, i) : "Unknown";
+      const last = i > 0 ? s.slice(i + 2) : s;
+      const cc = /^[A-Z]{2}$/.test(last) && last !== "IN";
+      const p = cc ? get(last, "Unknown", city) : last === "Unknown" ? get("Unknown", "Unknown", city) : get("IN", last, city);
+      p.views += num(x.views);
+    });
+    const now = Date.now();
+    arr(v.recent).forEach(r => {
+      const country = String(r.country || "Unknown");
+      const p = get(country, country === "IN" ? String(r.region || "Unknown") : "Unknown", String(r.city || "Unknown"));
+      if(country !== "IN" && known(r.region)) p.rname = String(r.region);
+      const at = num(r.at), dv = String(r.device || "desktop"), pth = String(r.path || "/");
+      p.seen += 1;
+      p.devices[dv] = (p.devices[dv] || 0) + 1;
+      p.pg[pth] = (p.pg[pth] || 0) + 1;
+      if(at > p.lastAt) p.lastAt = at;
+      if(!p.firstAt || at < p.firstAt) p.firstAt = at;
+      if(p.recent.length < 5) p.recent.push(r);
+      if(now - at < 15 * 60000) p.live = 1;
+    });
+    const out = Array.from(map.values());
+    out.forEach(p => {
+      if(p.views < p.seen) p.views = p.seen;
+      p.pages = Object.keys(p.pg).map(k => ({label:k, views:p.pg[k]})).sort((a, b) => b.views - a.views).slice(0, 5);
+    });
+    return out.filter(p => p.views > 0);
+  }
+
+  function prep(v){
+    const list = placesOf(v);
+    const total = DB.num(v.total) || U.sum(list, p => p.views);
+    list.forEach(p => {
+      p.key = p.country + "|" + p.region + "|" + p.city;
+      p.loc = locate(p);
+      if(p.loc){
+        const xy = project(p.loc.lat, p.loc.lon);
+        p.x = Math.round(xy[0] * 10) / 10;
+        p.y = Math.round(xy[1] * 10) / 10;
+      }
+      const reg = p.country === "IN" ? ((p.loc && p.loc.st) || (known(p.region) ? p.region : "")) : (known(p.region) ? p.region : p.rname || "");
+      const cn = countryName(p.country);
+      if(known(p.city)){ p.name = p.city; p.sub = [reg, cn].filter(Boolean).join(", "); }
+      else if(reg){ p.name = reg; p.sub = cn; }
+      else if(cn){ p.name = cn; p.sub = "City not shared"; }
+      else { p.name = "Unknown place"; p.sub = "Location not shared"; }
+    });
+    list.sort((a, b) => b.views - a.views || b.lastAt - a.lastAt);
+    list.forEach((p, i) => { p.rank = i + 1; });
+    const pins = list.filter(p => p.loc);
+    const max = Math.max(1, ...pins.map(p => p.views));
+    const states = new Map();
+    const stRow = n => { if(!states.has(n)) states.set(n, {name:n, views:0, places:[]}); return states.get(n); };
+    pins.forEach(p => { if(!p.loc.st) return; const r = stRow(p.loc.st); r.views += p.views; r.places.push(p); });
+    arr(v.topRegions).forEach(x => {
+      const l = String(x.label || "");
+      if(/^[A-Z]{2}$/.test(l)) return;
+      const n = StatesBoard.canon(l);
+      if(n){ const r = stRow(n); r.views = Math.max(r.views, DB.num(x.views)); }
+    });
+    const smax = Math.max(1, ...Array.from(states.values()).map(r => r.views));
+    const cmap = new Map();
+    const cRow = c => { if(!cmap.has(c)) cmap.set(c, {code:c, name:countryName(c) || "Unknown country", views:0, places:[]}); return cmap.get(c); };
+    list.filter(p => p.country !== "IN").forEach(p => { const r = cRow(p.country); r.views += p.views; r.places.push(p); });
+    arr(v.topCountries).forEach(x => {
+      const c = String(x.label || "");
+      if(!c || c === "IN") return;
+      const r = cRow(c);
+      r.views = Math.max(r.views, DB.num(x.views));
+    });
+    const countries = Array.from(cmap.values()).sort((a, b) => b.views - a.views);
+    const live = typeof v.liveNow === "number" ? v.liveNow : U.sum(list, p => p.live ? 1 : 0);
+    return {list, pins, max, total, states, smax, countries, live, dates:arr(v.daily).map(x => String(x.date || "")), full:Array.isArray(v.places),
+      byKey:new Map(list.map(p => [p.key, p]))};
+  }
+
+  const rOf = p => 4.5 + 9.5 * Math.sqrt(p.views / CUR.max);
+  const pageName = s => { const t = String(s || "/"); return t === "/" || t === "/index.html" ? "Home" : t; };
+  const refName = s => {
+    const t = String(s || "Direct");
+    if(t === "Direct") return "Direct or typed";
+    return /(^|\.)airvane\.space$/.test(t) ? "Within the site" : t;
+  };
+
+  function pinHtml(p, i, cls){
+    const r = rOf(p);
+    return '<g class="vm-pin'+cls+'" data-k="'+U.esc(p.key)+'" transform="translate('+p.x+' '+p.y+') scale(2)" tabindex="0" role="button" aria-label="'+
+        U.esc(p.name + (p.sub ? ", " + p.sub : "") + ": " + U.n0(p.views) + " views")+'">'+
+      '<g class="vm-pin-in" style="--d:'+(700 + Math.min(i, 28) * 55)+'ms">'+
+        (p.live ? '<circle class="vm-ripple" r="'+r.toFixed(1)+'"/><circle class="vm-ripple vm-ripple2" r="'+r.toFixed(1)+'"/>' : '')+
+        '<circle class="vm-hit" r="'+Math.max(r + 6, 13).toFixed(1)+'"/>'+
+        '<circle class="vm-ring" r="'+(r + 6).toFixed(1)+'"/>'+
+        '<circle class="vm-halo" r="'+(r + 3.5).toFixed(1)+'"/>'+
+        '<circle class="vm-core" r="'+r.toFixed(1)+'"/>'+
+        '<circle class="vm-dotc" r="'+Math.max(1.6, r * .34).toFixed(1)+'"/>'+
+      '</g>'+
+      '<text class="vm-lbl" x="'+(r + 5).toFixed(1)+'" y="4">'+U.esc(p.name)+'</text>'+
+    '</g>';
+  }
+
+  function html(v, days, o){
+    if(S.days !== days){ S.days = days; S.sel = ""; S.view = null; S.back = null; S.vb = null; S.t0 = 0; S.keys = null; S.all = false; }
+    const D = CUR = prep(v || {});
+    const now = Date.now();
+    if(!S.t0) S.t0 = now;
+    const anim = now - S.t0 < 5000 && !reduce();
+    const prev = S.keys;
+    S.keys = new Set(D.list.map(p => p.key));
+    const ranked = Array.from(D.states.values()).filter(r => r.views > 0).sort((a, b) => b.views - a.views).map(r => r.name);
+    const stHtml = G.states.map(s => {
+      const r = D.states.get(s.name);
+      const o2 = r && r.views ? 0.1 + 0.5 * Math.pow(r.views / D.smax, 0.7) : 0;
+      const rk = ranked.indexOf(s.name);
+      return '<path class="vm-st'+(o2 ? ' has' : '')+'" data-st="'+U.esc(s.name)+'" d="'+s.d+'" style="--o:'+o2.toFixed(3)+(rk >= 0 ? ';--d:'+(420 + rk * 90)+'ms' : '')+'"/>';
+    }).join("");
+    const byViews = D.pins.slice().sort((a, b) => b.views - a.views);
+    const heat = byViews.map((p, i) => '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(22 + 58 * Math.sqrt(p.views / D.max)).toFixed(1)+'" style="--d:'+(650 + Math.min(i, 20) * 50)+'ms"/>').join("");
+    const pins = byViews.map((p, i) => pinHtml(p, i, (!anim && prev && !prev.has(p.key) ? ' vm-new' : '') + (p.live ? ' live' : ''))).join("");
+    const isles = G.isles.map(c => '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="2.4"/>').join("");
+    const touch = (() => { try{ return matchMedia("(pointer:coarse)").matches; }catch(e){ return false; } })();
+    const hint = touch ? "Tap a dot for details · pinch or + to zoom" : "Click a dot or state for details · Ctrl + scroll to zoom";
+    const svg = '<svg class="vm-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of India showing where visitors came from">'+
+      '<defs>'+
+        '<pattern id="vmDots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" class="vm-dotp"/></pattern>'+
+        '<linearGradient id="vmLand" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" class="vm-l0"/><stop offset="1" class="vm-l1"/></linearGradient>'+
+        '<radialGradient id="vmGlow"><stop offset="0" class="vm-g0"/><stop offset=".55" class="vm-g1"/><stop offset="1" class="vm-g2"/></radialGradient>'+
+        '<filter id="vmShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0d5c63" flood-opacity=".16"/></filter>'+
+        '<clipPath id="vmClip"><path d="'+G.outline+'"/></clipPath>'+
+      '</defs>'+
+      '<rect class="vm-sea" x="-4000" y="-4000" width="9000" height="9000" fill="url(#vmDots)"/>'+
+      '<g class="vm-land">'+
+        '<path class="vm-shadow" d="'+G.outline+'" filter="url(#vmShadow)"/>'+
+        '<path class="vm-fill" d="'+G.outline+'" fill="url(#vmLand)"/>'+
+        '<g clip-path="url(#vmClip)">'+stHtml+'</g>'+
+        '<path class="vm-inner" d="'+G.inner+'"/>'+
+        '<path class="vm-coast" d="'+G.outline+'" pathLength="1"/>'+
+        '<g class="vm-isles">'+isles+'</g>'+
+      '</g>'+
+      '<g class="vm-heat">'+heat+'</g>'+
+      '<g class="vm-pins">'+pins+'</g>'+
+    '</svg>';
+    const leg = '<div class="vm-leg">'+
+      '<span class="vm-leg-i"><span class="vm-leg-grad"></span>Views by state</span>'+
+      '<span class="vm-leg-i"><svg width="30" height="18" aria-hidden="true"><circle cx="6" cy="11" r="3.6"/><circle cx="20" cy="9" r="7.5"/></svg>More views, bigger dot</span>'+
+      (D.live ? '<span class="vm-leg-i"><span class="vm-leg-live"></span>Live in the last 15 min</span>' : '')+
+      '<span class="vm-leg-hint">'+U.esc(hint)+'</span>'+
+    '</div>';
+    const hd = '<div class="card-hd"><div><h2>Visitor map</h2><div class="sub">Where people opened the site · last '+days+' days</div></div>'+
+      '<div class="vm-hd-end">'+(D.live ? '<span class="vm-live"><i></i>'+U.n0(D.live)+' live now</span>' : '<span class="vm-upd">Updated '+U.esc(U.ago(o && o.at || now))+'</span>')+
+      '<button class="btn btn-sm vm-ref" data-vm-refresh aria-label="Refresh map" title="Refresh">'+U.ico("refresh")+'</button></div></div>';
+    const empty = D.pins.length ? '' : '<div class="vm-empty"><b>No mapped visits yet</b><span>Visits from India will show up here as dots.</span></div>';
+    return '<div class="card vm'+(anim ? '' : ' vm-static')+'" data-vmap style="margin-top:12px;--vm-t:'+(anim ? now - S.t0 : 0)+'ms">'+hd+
+      '<div class="vm-body"><div class="vm-stage" data-vm-stage>'+svg+empty+
+        '<div class="vm-tip" aria-hidden="true"></div>'+
+        '<div class="vm-ctl"><button data-vm-zoom="in" aria-label="Zoom in">'+U.ico("plus")+'</button><button data-vm-zoom="out" aria-label="Zoom out" disabled>'+U.ico("minus")+'</button>'+
+        '<button data-vm-zoom="reset" aria-label="Show all of India" disabled>'+U.ico("locate")+'</button></div>'+
+        leg+'</div>'+
+      '<div class="vm-side" data-vm-side></div></div></div>';
+  }
+
+  function rowHtml(p, max){
+    return '<button class="vm-row" data-vm-sel="'+U.esc(p.key)+'"><span class="vm-rk">'+p.rank+'</span>'+
+      '<span class="vm-rm"><b>'+U.esc(p.name)+(p.live ? '<i class="vm-ldot" title="Live now"></i>' : '')+'</b><small>'+U.esc(p.sub)+'</small>'+
+      '<span class="vm-bar"><i style="--w:'+Math.max(2, p.views / Math.max(1, max) * 100).toFixed(1)+'%"></i></span></span>'+
+      '<span class="vm-rv"><b>'+U.n0(p.views)+'</b><small>views</small></span></button>';
+  }
+  function backHd(title, sub, extra){
+    return '<div class="vm-det-hd"><button class="vm-back" data-vm-back aria-label="Back">'+U.ico("back")+'</button>'+
+      '<div class="vm-det-title"><b>'+U.esc(title)+'</b><span>'+U.esc(sub)+'</span></div>'+(extra || '')+'</div>';
+  }
+  function tiles(list){
+    return '<div class="vm-tiles">'+list.map(t => '<div class="vm-tile"><span>'+t[0]+'</span><b'+(t[2] != null ? ' data-vm-n="'+t[2]+'"' : '')+'>'+t[1]+'</b></div>').join("")+'</div>';
+  }
+
+  function ovHtml(){
+    const D = CUR;
+    const inCities = D.list.filter(p => p.country === "IN" && known(p.city)).length;
+    const outViews = U.sum(D.countries, c => c.views);
+    const rows = D.list.slice(0, S.all ? 80 : 8);
+    const max = D.list.length ? D.list[0].views : 1;
+    return '<div class="vm-ov">'+
+      tiles([["Places", U.n0(D.list.length), D.list.length], ["Indian cities", U.n0(inCities), inCities], ["States", U.n0(D.states.size), D.states.size], ["Views outside India", U.n0(outViews), outViews]])+
+      '<div class="vm-sec-t">Top places</div>'+
+      (rows.length ? '<div class="vm-list">'+rows.map(p => rowHtml(p, max)).join("")+'</div>' : '<p class="vm-none">No visits yet.</p>')+
+      (D.list.length > 8 ? '<button class="vm-more" data-vm-all>'+(S.all ? 'Show fewer' : 'Show all ' + D.list.length + ' places')+'</button>' : '')+
+      (D.countries.length ? '<div class="vm-sec-t">Outside India</div><div class="vm-list">'+D.countries.map(c =>
+        '<button class="vm-row" data-vm-cc="'+U.esc(c.code)+'"><span class="vm-flag">'+U.esc(known(c.code) ? c.code : "?")+'</span>'+
+        '<span class="vm-rm"><b>'+U.esc(c.name)+'</b><small>'+c.places.length+' '+(c.places.length === 1 ? 'place' : 'places')+'</small></span>'+
+        '<span class="vm-rv"><b>'+U.n0(c.views)+'</b><small>views</small></span>'+U.ico("chev", "vm-chev")+'</button>').join("")+'</div>' : '')+
+    '</div>';
+  }
+  function stateHtml(name){
+    const D = CUR;
+    const r = D.states.get(name) || {views:0, places:[]};
+    const pl = r.places.slice().sort((a, b) => b.views - a.views);
+    const rk = Array.from(D.states.values()).filter(x => x.views > 0).sort((a, b) => b.views - a.views).findIndex(x => x.name === name) + 1;
+    return '<div class="vm-ov">'+backHd(name, "State · India")+
+      tiles([["Views", U.n0(r.views), r.views], ["Share of views", U.trim(D.total ? r.views / D.total * 100 : 0) + "%"], ["Places", U.n0(pl.length), pl.length], ["State rank", rk ? "#" + rk : "—"]])+
+      '<div class="vm-sec-t">Places in '+U.esc(name)+'</div>'+
+      (pl.length ? '<div class="vm-list">'+pl.map(p => rowHtml(p, pl[0].views)).join("")+'</div>' : '<p class="vm-none">No visits from '+U.esc(name)+' yet.</p>')+
+    '</div>';
+  }
+  function countryHtml(code){
+    const c = CUR.countries.find(x => x.code === code);
+    if(!c) return ovHtml();
+    const pl = c.places.slice().sort((a, b) => b.views - a.views);
+    return '<div class="vm-ov">'+backHd(c.name, "Outside India")+
+      tiles([["Views", U.n0(c.views), c.views], ["Share of views", U.trim(CUR.total ? c.views / CUR.total * 100 : 0) + "%"], ["Places", U.n0(pl.length), pl.length], ["Visitors", CUR.full ? U.n0(U.sum(pl, p => p.visitors)) : "—"]])+
+      '<div class="vm-sec-t">Places</div>'+
+      (pl.length ? '<div class="vm-list">'+pl.map(p => rowHtml(p, pl[0].views)).join("")+'</div>' : '<p class="vm-none">No city details for this country.</p>')+
+    '</div>';
+  }
+
+  function spark(vals){
+    const n = vals.length;
+    if(n < 2 || !vals.some(x => x > 0)) return '';
+    const mx = Math.max(1, ...vals), w = 300, h = 64, pad = 3;
+    const pts = vals.map((v, i) => [pad + i * (w - 2 * pad) / (n - 1), h - pad - v / mx * (h - 2 * pad - 4)]);
+    const line = 'M' + pts.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L');
+    const area = line + 'L' + pts[n - 1][0].toFixed(1) + ' ' + (h - pad) + 'L' + pad + ' ' + (h - pad) + 'Z';
+    return '<svg class="vm-spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><path class="vm-spark-a" d="'+area+'"/><path class="vm-spark-l" d="'+line+'" pathLength="1"/></svg>';
+  }
+
+  function detHtml(p, inSheet){
+    const D = CUR;
+    const share = D.total ? p.views / D.total * 100 : 0;
+    const t = [["Views", U.n0(p.views), p.views]];
+    if(p.full) t.push(["Visitors", U.n0(p.visitors), p.visitors]);
+    t.push(["Share of views", U.trim(share) + "%"]);
+    if(p.full && p.visitors) t.push(["Views per visitor", U.trim(p.views / p.visitors)]);
+    else t.push(["Rank", "#" + p.rank]);
+    const note = p.full ? "" : " (latest visits)";
+    const sec = (title, body) => body ? '<div class="vm-sec"><div class="vm-sec-t">'+title+'</div>'+body+'</div>' : '';
+    const days = p.days.length ? p.days : [];
+    const peak = days.length ? Math.max(...days) : 0;
+    const pi = days.indexOf(peak);
+    const sp = spark(days);
+    const dayLbl = i => D.dates[i] ? U.dateShort(new Date(D.dates[i] + "T12:00:00").getTime()) : "";
+    const trend = sp ? sp + '<div class="vm-spark-x"><span>'+U.esc(dayLbl(0))+'</span><span>Best day: '+U.esc(dayLbl(pi))+' · '+U.n0(peak)+'</span><span>'+U.esc(dayLbl(days.length - 1))+'</span></div>' : '';
+    const dt = U.sum(DEV, d => DB.num(p.devices[d[0]]));
+    const devs = dt ? '<div class="vm-stack">'+DEV.filter(d => DB.num(p.devices[d[0]])).map(d => '<i style="--w:'+(DB.num(p.devices[d[0]]) / dt * 100).toFixed(1)+'%;background:'+d[3]+'"></i>').join("")+'</div>'+
+      '<div class="vm-devs">'+DEV.filter(d => DB.num(p.devices[d[0]])).map(d => '<span><i style="background:'+d[3]+'"></i>'+U.ico(d[2])+d[1]+' <b>'+U.trim(DB.num(p.devices[d[0]]) / dt * 100)+'%</b></span>').join("")+'</div>' : '';
+    const pmax = p.pages.length ? DB.num(p.pages[0].views) : 1;
+    const pages = p.pages.length ? '<div class="vm-mlist">'+p.pages.map(x => '<div class="vm-mrow"><span class="vm-ml'+(pageName(x.label) === "Home" ? '' : ' mono')+'">'+U.esc(pageName(x.label))+'</span>'+
+      '<span class="vm-mbar"><i style="--w:'+Math.max(4, DB.num(x.views) / Math.max(1, pmax) * 100).toFixed(1)+'%"></i></span><b>'+U.n0(DB.num(x.views))+'</b></div>').join("")+'</div>' : '';
+    const rmax = p.referrers.length ? DB.num(p.referrers[0].views) : 1;
+    const refs = p.referrers.length ? '<div class="vm-mlist">'+p.referrers.map(x => '<div class="vm-mrow"><span class="vm-ml">'+U.esc(refName(x.label))+'</span>'+
+      '<span class="vm-mbar vm-mbar-2"><i style="--w:'+Math.max(4, DB.num(x.views) / Math.max(1, rmax) * 100).toFixed(1)+'%"></i></span><b>'+U.n0(DB.num(x.views))+'</b></div>').join("")+'</div>' : '';
+    const recent = p.recent.length ? '<div class="vm-visits">'+p.recent.map(r => {
+      const d = DEV.find(x => x[0] === r.device) || DEV[1];
+      return '<div class="vm-visit"><span class="vm-vi">'+U.ico(d[2])+'</span><span class="vm-vp'+(pageName(r.path) === "Home" ? '' : ' mono')+'">'+U.esc(pageName(r.path))+'</span>'+
+        '<span class="vm-va" title="'+U.esc(new Date(DB.num(r.at) || Date.now()).toLocaleString())+'">'+U.esc(U.ago(DB.num(r.at) || Date.now()))+'</span></div>';
+    }).join("")+'</div>' : '';
+    const how = !p.loc ? (p.country === "IN" ? "City not found on the map" : "Outside India, so not on this map")
+      : p.loc.how === "exact" ? "Pin from the visitor's network, accurate to the city"
+      : p.loc.how === "city" ? "Pin at the city centre" : "Approximate pin inside the state";
+    const when = p.lastAt ? 'Last visit '+U.esc(U.ago(p.lastAt))+(p.firstAt && p.firstAt !== p.lastAt ? ' · first seen '+U.esc(U.dateShort(p.firstAt)) : '') : '';
+    const live = p.live ? '<span class="vm-live vm-live-sm"><i></i>'+(p.full ? U.n0(p.live) + ' live now' : 'Live now')+'</span>' : '';
+    const nav = D.list.length > 1 ? '<div class="vm-nav"><button class="btn btn-sm" data-vm-step="-1">'+U.ico("back")+'<span>Previous</span></button>'+
+      '<span class="vm-nav-c">'+p.rank+' of '+D.list.length+'</span><button class="btn btn-sm" data-vm-step="1"><span>Next place</span>'+U.ico("chev")+'</button></div>' : '';
+    return '<div class="vm-det vm-in">'+
+      (inSheet ? '<div class="vm-det-sub"><span>'+U.esc(p.sub)+'</span>'+live+'</div>' : backHd(p.name, p.sub, live))+
+      tiles(t)+
+      sec("Views per day", trend)+
+      sec("Devices" + note, devs)+
+      sec("Top pages" + note, pages)+
+      sec("Came from", refs)+
+      sec("Latest visits", recent)+
+      '<div class="vm-foot">'+U.ico("pin")+'<span>'+U.esc(how)+(when ? '<br>' + when : '')+'</span></div>'+
+      nav+
+    '</div>';
+  }
+
+  function countUp(root){
+    if(reduce()) return;
+    U.qsa("[data-vm-n]", root).forEach(el => {
+      const n = +el.dataset.vmN;
+      if(!(n > 1)) return;
+      const t0 = performance.now(), dur = 750;
+      const f = now => {
+        const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        el.textContent = U.n0(n * e);
+        if(k < 1 && el.isConnected) requestAnimationFrame(f);
+      };
+      el.textContent = "0";
+      requestAnimationFrame(f);
+    });
+  }
+
+  function mount(card, o){
+    const D = CUR;
+    if(!D || !card) return;
+    const opts = o || {};
+    const svg = U.qs(".vm-svg", card), stage = U.qs("[data-vm-stage]", card), tip = U.qs(".vm-tip", card), side = U.qs("[data-vm-side]", card);
+    const pinsG = U.qs(".vm-pins", card);
+    const pinEls = new Map(U.qsa(".vm-pin", card).map(el => [el.dataset.k, el]));
+    const stEls = U.qsa(".vm-st", card);
+    const zin = U.qs('[data-vm-zoom="in"]', card), zout = U.qs('[data-vm-zoom="out"]', card), zreset = U.qs('[data-vm-zoom="reset"]', card);
+    let ppu0 = 0.5, ox = 0, oy = 0, raf = 0, tipFor = "";
+    if(!S.vb) S.vb = {x:0, y:0, w:W, h:H};
+    const isWide = () => card.classList.contains("vm-wide");
+    const sizeUp = () => {
+      card.classList.toggle("vm-wide", card.clientWidth >= 860);
+      const r = svg.getBoundingClientRect();
+      if(r.width > 0 && r.height > 0){
+        ppu0 = Math.min(r.width / W, r.height / H);
+        ox = (r.width - W * ppu0) / 2;
+        oy = (r.height - H * ppu0) / 2;
+      }
+    };
+    const clamp = vb => {
+      const w = Math.min(W, Math.max(W / 8, vb.w)), h = w * H / W;
+      const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+      return {x:Math.min(W - w, Math.max(0, cx - w / 2)), y:Math.min(H - h, Math.max(0, cy - h / 2)), w, h};
+    };
+    const centerOn = (x, y, w) => { const h = w * H / W; return {x:x - w / 2, y:y - h / 2, w, h}; };
+    function setVB(vb, final){
+      S.vb = vb;
+      svg.setAttribute("viewBox", vb.x.toFixed(2) + " " + vb.y.toFixed(2) + " " + vb.w.toFixed(2) + " " + vb.h.toFixed(2));
+      const s = (vb.w / (ppu0 * W)).toFixed(4);
+      pinEls.forEach((el, k) => { const p = D.byKey.get(k); el.setAttribute("transform", "translate(" + p.x + " " + p.y + ") scale(" + s + ")"); });
+      const z = W / vb.w;
+      svg.classList.toggle("vm-zoomed", z > 1.02);
+      if(zin) zin.disabled = z >= 7.9;
+      if(zout) zout.disabled = z <= 1.02;
+      if(zreset) zreset.disabled = z <= 1.02 && !(S.view && S.view.t === "st");
+      if(final) labels();
+    }
+    function animateTo(target, ms){
+      cancelAnimationFrame(raf);
+      const t = clamp(target), f = Object.assign({}, S.vb);
+      const dur = reduce() ? 0 : (ms == null ? 620 : ms);
+      if(!dur){ setVB(t, true); return; }
+      const fcx = f.x + f.w / 2, fcy = f.y + f.h / 2, tcx = t.x + t.w / 2, tcy = t.y + t.h / 2, t0 = performance.now();
+      const step = now => {
+        const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        const w = f.w * Math.pow(t.w / f.w, e), h = w * H / W;
+        const cx = fcx + (tcx - fcx) * e, cy = fcy + (tcy - fcy) * e;
+        setVB({x:cx - w / 2, y:cy - h / 2, w, h}, k === 1);
+        if(k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+    function toMap(cx, cy){
+      const r = svg.getBoundingClientRect(), ppu = ppu0 * W / S.vb.w;
+      return {x:S.vb.x + (cx - r.left - ox) / ppu, y:S.vb.y + (cy - r.top - oy) / ppu};
+    }
+    function toStage(x, y){
+      const r = svg.getBoundingClientRect(), sr = stage.getBoundingClientRect(), ppu = ppu0 * W / S.vb.w;
+      return {x:r.left - sr.left + ox + (x - S.vb.x) * ppu, y:r.top - sr.top + oy + (y - S.vb.y) * ppu};
+    }
+    function zoomBy(f, m){
+      const c = m || {x:S.vb.x + S.vb.w / 2, y:S.vb.y + S.vb.h / 2};
+      const w = Math.min(W, Math.max(W / 8, S.vb.w / f)), k = w / S.vb.w;
+      animateTo({x:c.x - (c.x - S.vb.x) * k, y:c.y - (c.y - S.vb.y) * k, w, h:w * H / W}, 420);
+    }
+    function labels(){
+      const ppu = ppu0 * W / S.vb.w, z = W / S.vb.w;
+      const vw = S.vb.w * ppu, vh = S.vb.h * ppu;
+      const boxes = [];
+      const hit = (b, k) => boxes.some(q => q.k !== k && b.x1 < q.x2 && b.x2 > q.x1 && b.y1 < q.y2 && b.y2 > q.y1);
+      const at = p => [(p.x - S.vb.x) * ppu + ox, (p.y - S.vb.y) * ppu + oy];
+      D.pins.forEach(p => { if(p.views < D.max * .12 && p.key !== S.sel) return; const r = rOf(p), q = at(p); boxes.push({k:p.key, x1:q[0] - r, y1:q[1] - r, x2:q[0] + r, y2:q[1] + r}); });
+      const order = D.pins.slice().sort((a, b) => (b.key === S.sel) - (a.key === S.sel) || b.views - a.views);
+      const limit = z > 2.5 ? 16 : z > 1.4 ? 10 : 6;
+      let shown = 0;
+      pinEls.forEach(el => { const t = el.lastChild; if(t) t.classList.remove("show"); });
+      order.forEach(p => {
+        if(shown >= limit && p.key !== S.sel) return;
+        const el = pinEls.get(p.key), t = el && el.lastChild;
+        if(!t) return;
+        const r = rOf(p), q = at(p);
+        if(q[0] < ox - 2 || q[1] < oy - 2 || q[0] > ox + vw + 2 || q[1] > oy + vh + 2) return;
+        const tw = p.name.length * 6.7 + 6;
+        const R = {x1:q[0] + r + 4, y1:q[1] - 8, x2:q[0] + r + 4 + tw, y2:q[1] + 8};
+        const L = {x1:q[0] - r - 4 - tw, y1:q[1] - 8, x2:q[0] - r - 4, y2:q[1] + 8};
+        const sr = svg.getBoundingClientRect();
+        let b = null, sd = "r";
+        if(!hit(R, p.key) && R.x2 < sr.width - 4) b = R;
+        else if(!hit(L, p.key) && L.x1 > 4){ b = L; sd = "l"; }
+        if(!b && p.key === S.sel) b = R;
+        if(!b) return;
+        boxes.push(b);
+        t.setAttribute("x", (sd === "r" ? r + 5 : -(r + 5)).toFixed(1));
+        t.setAttribute("text-anchor", sd === "r" ? "start" : "end");
+        t.classList.add("show");
+        shown++;
+      });
+    }
+    function mark(){
+      if(pinsG) pinsG.classList.toggle("has-on", !!S.sel);
+      pinEls.forEach((el, k) => el.classList.toggle("on", k === S.sel));
+      const st = S.view && S.view.t === "st" ? S.view.name : "";
+      stEls.forEach(x => x.classList.toggle("sel", x.dataset.st === st));
+      labels();
+    }
+    function sideHtml(){
+      const v = S.view || {t:"ov"};
+      if(v.t === "pl" && isWide()){ const p = D.byKey.get(v.key); if(p) return detHtml(p, false); }
+      const b = v.t === "pl" ? (S.back || {t:"ov"}) : v;
+      if(b.t === "st") return stateHtml(b.name);
+      if(b.t === "cc") return countryHtml(b.code);
+      return ovHtml();
+    }
+    function renderSide(anim){
+      if(!side) return;
+      side.innerHTML = sideHtml();
+      if(anim){
+        side.classList.remove("vm-in");
+        void side.offsetWidth;
+        side.classList.add("vm-in");
+        countUp(side);
+      }
+    }
+    function openSheet(p){
+      const body = detHtml(p, true);
+      if(S.sheet && !S.sheet._closed){
+        S.sheet.body.innerHTML = body;
+        const h2 = U.qs(".sheet-hd h2", S.sheet.el);
+        if(h2) h2.textContent = p.name;
+        countUp(S.sheet.body);
+        return;
+      }
+      const h = UI.sheet({title:p.name, body, onClose:() => { if(S.sheet === h){ S.sheet = null; if(CTL) CTL.deselect(true); } }});
+      S.sheet = h;
+      h.el.classList.add("vm-sheet");
+      h.body.addEventListener("click", e => { const t = e.target.closest("[data-vm-step]"); if(t && CTL) CTL.step(+t.dataset.vmStep); });
+      countUp(h.body);
+    }
+    function select(key, zoom){
+      const p = D.byKey.get(key);
+      if(!p) return;
+      if(!S.view || S.view.t !== "pl") S.back = S.view;
+      S.sel = key;
+      S.view = {t:"pl", key};
+      mark();
+      if(zoom && p.loc) animateTo(centerOn(p.x, p.y, Math.min(S.vb.w, W / 2.6)));
+      if(isWide()) renderSide(true);
+      else openSheet(p);
+    }
+    function deselect(fromSheet){
+      S.sel = "";
+      if(S.view && S.view.t === "pl") S.view = S.back || null;
+      S.back = null;
+      mark();
+      renderSide(true);
+      if(!fromSheet && S.sheet){ const h = S.sheet; S.sheet = null; h.close(); }
+    }
+    function step(dir){
+      const cur = D.byKey.get(S.sel);
+      const i = cur ? D.list.indexOf(cur) : -1;
+      const n = D.list[(i + dir + D.list.length) % D.list.length];
+      if(n) select(n.key, true);
+    }
+    function openState(name){
+      S.sel = "";
+      S.back = null;
+      S.view = {t:"st", name};
+      mark();
+      renderSide(true);
+      const el = stEls.find(x => x.dataset.st === name);
+      if(el){
+        const b = el.getBBox();
+        animateTo(centerOn(b.x + b.width / 2, b.y + b.height / 2, Math.min(W, Math.max(b.width * 1.6, b.height * 1.6 * W / H, W / 7))));
+      }
+      if(S.sheet){ const h = S.sheet; S.sheet = null; h.close(); }
+    }
+    function home(){
+      S.sel = "";
+      S.view = null;
+      S.back = null;
+      mark();
+      renderSide(true);
+      animateTo({x:0, y:0, w:W, h:H});
+    }
+    CTL = {deselect, step};
+
+    function pick(e){
+      if(!e.target.closest(".vm-pin")) return null;
+      const m = toMap(e.clientX, e.clientY), ppu = ppu0 * W / S.vb.w;
+      let best = null, bs = Infinity;
+      D.pins.forEach(p => {
+        const r = rOf(p), d = Math.hypot(p.x - m.x, p.y - m.y) * ppu;
+        if(d > Math.max(r + 6, 13)) return;
+        const sc = d - r;
+        if(sc < bs){ bs = sc; best = p; }
+      });
+      return best ? pinEls.get(best.key) : e.target.closest(".vm-pin");
+    }
+    function showTip(h, x, y){
+      tip.innerHTML = h;
+      tip.style.left = Math.round(x) + "px";
+      tip.style.top = Math.round(y) + "px";
+      tip.classList.add("show");
+    }
+    function hideTip(){ tip.classList.remove("show"); tipFor = ""; }
+    function hover(e){
+      if(e.pointerType !== "mouse") return;
+      const pin = pick(e);
+      if(pin){
+        if(tipFor === "p:" + pin.dataset.k) return;
+        const p = D.byKey.get(pin.dataset.k), q = toStage(p.x, p.y);
+        tipFor = "p:" + p.key;
+        showTip('<b>'+U.esc(p.name)+'</b><span>'+U.n0(p.views)+' views'+(p.full ? ' · ' + U.n0(p.visitors) + ' visitors' : '')+'</span>'+
+          (p.live ? '<span class="vm-tip-live">Live now</span>' : ''), q.x, q.y - rOf(p) - 4);
+        return;
+      }
+      const st = e.target.closest(".vm-st");
+      if(st){
+        const r = D.states.get(st.dataset.st), sr = stage.getBoundingClientRect();
+        tipFor = "s:" + st.dataset.st;
+        showTip('<b>'+U.esc(st.dataset.st)+'</b><span>'+(r && r.views ? U.n0(r.views) + ' views · ' + r.places.length + ' ' + (r.places.length === 1 ? 'place' : 'places') : 'No visits yet')+'</span>',
+          e.clientX - sr.left, e.clientY - sr.top - 8);
+        return;
+      }
+      hideTip();
+    }
+
+    const ptr = new Map();
+    let g0 = null;
+    svg.addEventListener("pointerdown", e => {
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      S.moved = false;
+      if(ptr.size === 1) g0 = {p:[e.clientX, e.clientY], vb:Object.assign({}, S.vb)};
+      if(ptr.size === 2){
+        const a = Array.from(ptr.values());
+        g0 = {d:Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1, m:toMap((a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2), vb:Object.assign({}, S.vb)};
+      }
+      if(W / S.vb.w > 1.02 || ptr.size === 2){ try{ svg.setPointerCapture(e.pointerId); }catch(err){} }
+    });
+    svg.addEventListener("pointermove", e => {
+      if(!ptr.has(e.pointerId)){ hover(e); return; }
+      ptr.set(e.pointerId, [e.clientX, e.clientY]);
+      if(ptr.size === 2 && g0 && g0.d){
+        const a = Array.from(ptr.values());
+        const d = Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]) || 1, mx = (a[0][0] + a[1][0]) / 2, my = (a[0][1] + a[1][1]) / 2;
+        const w = Math.min(W, Math.max(W / 8, g0.vb.w * g0.d / d)), ppu = ppu0 * W / w, r = svg.getBoundingClientRect();
+        cancelAnimationFrame(raf);
+        setVB(clamp({x:g0.m.x - (mx - r.left - ox) / ppu, y:g0.m.y - (my - r.top - oy) / ppu, w, h:w * H / W}));
+        S.moved = true;
+        hideTip();
+        return;
+      }
+      if(ptr.size === 1 && g0 && g0.p && W / g0.vb.w > 1.02){
+        const dx = e.clientX - g0.p[0], dy = e.clientY - g0.p[1];
+        if(!S.moved && Math.hypot(dx, dy) < 5) return;
+        S.moved = true;
+        svg.classList.add("vm-drag");
+        hideTip();
+        cancelAnimationFrame(raf);
+        const ppu = ppu0 * W / g0.vb.w;
+        setVB(clamp({x:g0.vb.x - dx / ppu, y:g0.vb.y - dy / ppu, w:g0.vb.w, h:g0.vb.h}));
+      }
+    });
+    const end = e => {
+      if(!ptr.has(e.pointerId)) return;
+      ptr.delete(e.pointerId);
+      svg.classList.remove("vm-drag");
+      if(ptr.size === 1) g0 = {p:Array.from(ptr.values())[0], vb:Object.assign({}, S.vb)};
+      else if(!ptr.size){
+        g0 = null;
+        if(S.moved){ labels(); setTimeout(() => { S.moved = false; }, 0); }
+      }
+    };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+    svg.addEventListener("pointerleave", e => { if(e.pointerType === "mouse") hideTip(); });
+    svg.addEventListener("wheel", e => {
+      if(!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      const m = toMap(e.clientX, e.clientY), f = Math.exp(-e.deltaY * 0.0022);
+      const w = Math.min(W, Math.max(W / 8, S.vb.w / f)), k = w / S.vb.w;
+      setVB(clamp({x:m.x - (m.x - S.vb.x) * k, y:m.y - (m.y - S.vb.y) * k, w, h:w * H / W}));
+      hideTip();
+      clearTimeout(S.wt);
+      S.wt = setTimeout(labels, 120);
+    }, {passive:false});
+    svg.addEventListener("click", e => {
+      if(S.moved){ S.moved = false; return; }
+      const pin = pick(e);
+      if(pin){ hideTip(); select(pin.dataset.k, true); return; }
+      const st = e.target.closest(".vm-st");
+      if(st){ hideTip(); openState(st.dataset.st); return; }
+      if(S.sel) deselect();
+    });
+    svg.addEventListener("keydown", e => {
+      const pin = e.target.closest(".vm-pin");
+      if(pin && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); select(pin.dataset.k, true); }
+      if(e.key === "Escape" && S.sel) deselect();
+    });
+    card.addEventListener("click", e => {
+      const t = e.target.closest("[data-vm-sel],[data-vm-cc],[data-vm-back],[data-vm-all],[data-vm-step],[data-vm-zoom],[data-vm-refresh]");
+      if(!t || !card.contains(t)) return;
+      if(t.dataset.vmSel != null) select(t.dataset.vmSel, true);
+      else if(t.dataset.vmCc != null){ S.sel = ""; S.back = null; S.view = {t:"cc", code:t.dataset.vmCc}; mark(); renderSide(true); }
+      else if(t.dataset.vmBack != null){ if(S.view && S.view.t === "pl") deselect(); else home(); }
+      else if(t.dataset.vmAll != null){ S.all = !S.all; renderSide(false); }
+      else if(t.dataset.vmStep != null) step(+t.dataset.vmStep);
+      else if(t.dataset.vmZoom === "in") zoomBy(1.7);
+      else if(t.dataset.vmZoom === "out") zoomBy(1 / 1.7);
+      else if(t.dataset.vmZoom === "reset") home();
+      else if(t.dataset.vmRefresh != null && opts.refresh){ t.classList.add("spin"); t.disabled = true; opts.refresh(); }
+    });
+
+    sizeUp();
+    if(S.sel && !D.byKey.has(S.sel)){ S.sel = ""; if(S.view && S.view.t === "pl") S.view = S.back || null; }
+    if(S.view && S.view.t === "st" && !G.states.some(s => s.name === S.view.name)) S.view = null;
+    setVB(clamp(S.vb), true);
+    mark();
+    renderSide(!card.classList.contains("vm-static"));
+    if(S.ro) S.ro.disconnect();
+    if(typeof ResizeObserver === "function"){
+      const ro = new ResizeObserver(() => {
+        if(!card.isConnected){ ro.disconnect(); return; }
+        const was = isWide();
+        sizeUp();
+        setVB(S.vb, true);
+        if(was !== isWide()) renderSide(false);
+      });
+      ro.observe(card);
+      S.ro = ro;
+    }
+  }
+
+  return {html, mount};
+})();
 const StatesBoard = (function(){
   const TILES = [
     ["Jammu and Kashmir","JK",0,2],["Ladakh","LA",0,3],
@@ -9616,6 +10509,7 @@ const AnalyticsScreen = (function(){
           [(fName || "Focus state") + " · " + lab, U.n0(fViews), null, false, num(v.total) ? U.trim(pct(fViews, num(v.total))) + "% of views" : ""],
           ["Top state", topR ? U.esc(topR.label) : "—", null, false, topR ? U.n0(num(topR.views)) + " views" : "No views yet"]
         ])+
+        VisitorMap.html(v, SV.days, {at:SV.at})+
         card("Views per day", "Last " + lab, '<div class="chart-wrap" data-chart="sv" style="padding:12px 4px 4px"><div class="scrub"></div>'+
           '<svg class="chart chart-h" role="img" aria-label="Site views per day"></svg></div><div style="height:10px"></div>')+
         card("States", "Last " + lab, regions.length ? bars(regions, isF) : none("No views yet."), '<button class="btn btn-sm" data-t="states">'+U.ico("globe")+'<span>Open map</span></button>')+
@@ -9653,6 +10547,8 @@ const AnalyticsScreen = (function(){
     }
 
     function mountViews(box){
+      const vm = U.qs("[data-vmap]", box);
+      if(vm) VisitorMap.mount(vm, {refresh:() => loadViews(true)});
       const el = U.qs('[data-chart="sv"]', box);
       if(el && SV.data){
         const d = Array.isArray(SV.data.daily) ? SV.data.daily : [];

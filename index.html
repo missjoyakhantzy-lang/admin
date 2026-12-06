@@ -3,6 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<script>
+(function(){
+  try{
+    var n = navigator, ua = n.userAgent || "";
+    var deskUa = n.userAgentData ? n.userAgentData.mobile === false : true;
+    if(!deskUa || /Mobi|Android|iPhone|iPod/i.test(ua) || !(n.maxTouchPoints > 0)) return;
+    if(Math.min(screen.width, screen.height) >= 960) return;
+    if((document.documentElement.clientWidth || window.innerWidth) >= 960) return;
+    var m = document.querySelector('meta[name="viewport"]');
+    if(m) m.setAttribute("content", "width=1024, viewport-fit=cover");
+  }catch(e){}
+})();
+</script>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -998,6 +1011,7 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 .mx-na{color:var(--tx-3);opacity:.5}
 
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);padding:var(--s4)}
+@media(min-width:720px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 .pcard{
   background:var(--surface);border:1px solid var(--border);
   border-radius:var(--r-md);overflow:hidden;
@@ -1006,15 +1020,15 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 }
 .pcard:active{transform:scale(.98)}
 .pcard-cover{position:relative}
-.pcard-flag{
+.pcard-cover .pcard-flag{
   position:absolute;top:7px;left:7px;
   height:20px;padding:0 7px;border-radius:var(--r-xs);
   background:rgba(255,255,255,.94);backdrop-filter:none;
   font-size:10.5px;font-weight:700;display:flex;align-items:center;
-  color:var(--n800);
+  color:var(--n800);text-shadow:none;letter-spacing:0;
 }
-.pcard-flag.warn{color:var(--warn)}
-.pcard-flag.crit{color:var(--crit)}
+.pcard-cover .pcard-flag.warn{color:var(--warn)}
+.pcard-cover .pcard-flag.crit{color:var(--crit)}
 .pcard-body{padding:var(--s2) var(--s3) var(--s3)}
 .pcard-cat{font-size:10.5px;font-weight:680;letter-spacing:.05em;text-transform:uppercase;color:var(--tx-3)}
 .pcard-name{font-size:13.5px;font-weight:570;margin-top:2px;line-height:1.3;min-height:35px}
@@ -1335,10 +1349,10 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 .le-ov-shot em{position:absolute;left:5px;bottom:5px;font-style:normal;font-size:10px;font-weight:680;padding:2px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,.92);color:var(--tx)}
 .le-ov-shot.none em{background:transparent;color:var(--tx-3)}
 .side{display:none}
-@media (min-width:600px) and (max-width:1023.98px){
+@media (min-width:600px) and (max-width:959.98px){
   .app{border-left:1px solid var(--border);border-right:1px solid var(--border);box-shadow:0 0 60px -30px rgba(9,9,11,.25)}
 }
-@media (min-width:1024px){
+@media (min-width:960px){
   :root{--side-w:268px}
   body{background:var(--bg)}
   .app{
@@ -1560,7 +1574,7 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
   .sb-d-box:nth-child(2){border-left:1px solid var(--hairline);border-top:0}
   .sb-d-box:nth-child(4){border-left:1px solid var(--hairline)}
 }
-@media (min-width:1024px){
+@media (min-width:960px){
   .kpigrid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .sb-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
   .sb-list{max-height:560px}
@@ -1853,7 +1867,7 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 .upt-job[data-st="done"] .upt-st{color:var(--ok)}
 .upt-job[data-st="err"] .upt-st{color:var(--crit)}
 .upt-spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid var(--border-strong);border-top-color:var(--acc);animation:leSpin .7s linear infinite;flex:none}
-@media(min-width:1024px){.upt{right:24px;bottom:24px}}
+@media(min-width:960px){.upt{right:24px;bottom:24px}}
 @media(min-width:720px){.cu-opts{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.cu *,.upt{animation:none!important;transition:none!important}}
 </style>
@@ -12464,7 +12478,7 @@ const Side = (function(){
       if(e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       const a = document.activeElement;
       if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
-      if(UI.anyOpen() || !window.matchMedia("(min-width:1024px)").matches) return;
+      if(UI.anyOpen() || !window.matchMedia("(min-width:960px)").matches) return;
       e.preventDefault();
       openSearch();
     });

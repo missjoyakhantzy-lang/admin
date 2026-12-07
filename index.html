@@ -550,6 +550,35 @@ html[data-theme="force-dark"] .tab-badge,
   display:grid;place-items:center;
 }
 .thumb-sm{width:40px;height:50px}
+.hp-spec{display:flex;gap:10px;align-items:flex-start;margin:12px 0 10px;padding:10px 12px;border:1px dashed var(--border-strong);border-radius:var(--r-xs);background:var(--surface-2);font-size:12.5px;line-height:1.45;color:var(--tx-2)}
+.hp-spec svg{width:18px;height:18px;flex:none;margin-top:1px;color:var(--tx-3)}
+.hp-spec b{display:block;color:var(--tx);font-weight:650}
+.hp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:720px){.hp-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.hp-tile{position:relative;aspect-ratio:1/1;width:100%;padding:0;border:1px solid var(--border);border-radius:var(--r-xs);overflow:hidden;cursor:pointer;color:var(--tx-2)}
+.hp-tile.is-off{opacity:.5}
+.hp-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-style:dashed;border-color:var(--border-strong);background:var(--surface-2)!important;font-size:12px;font-weight:600}
+.hp-add svg{width:20px;height:20px}
+.hp-n{position:absolute;left:6px;top:6px;min-width:20px;height:20px;padding:0 5px;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:700;border-radius:4px}
+.hp-off{position:absolute;left:6px;bottom:6px;padding:2px 6px;background:rgba(255,255,255,.92);color:var(--tx);font-size:10.5px;font-weight:650;border-radius:4px}
+.hp-ln{position:absolute;right:6px;top:6px;width:22px;height:22px;display:grid;place-items:center;background:rgba(255,255,255,.92);color:var(--tx);border-radius:4px}
+.hp-ln svg{width:13px;height:13px}
+.hp-pick{width:min(100%,260px);aspect-ratio:1/1;margin:2px auto 4px;border:1px solid var(--border);border-radius:var(--r-xs);display:grid;place-items:center;text-align:center;color:var(--tx-3)}
+.hp-pick span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
+.hp-pick svg{width:26px;height:26px}
+.hp-pick b{color:var(--tx-2);font-size:13px}
+.hint.hp-bad{color:var(--crit)}
+.hp-pv{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:rgba(10,12,16,.62)}
+.hp-pv-box{position:relative;width:min(92vw,520px);background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hp-pv-img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--surface-3)}
+.hp-pv-x{position:absolute;right:10px;top:10px;width:36px;height:36px;display:grid;place-items:center;background:#fff;color:#111;border:0;cursor:pointer}
+.hp-pv-x svg{width:18px;height:18px}
+.hp-pv-dots{position:absolute;left:0;right:0;bottom:62px;display:flex;justify-content:center;gap:6px}
+.hp-pv-dots i{width:18px;height:3px;background:rgba(255,255,255,.55)}
+.hp-pv-dots i.on{background:#fff}
+.hp-pv-cta{display:flex;align-items:center;justify-content:center;height:52px;background:#111;color:#fff;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.hp-pv-cta[hidden]{display:none}
+.hp-pv-cap{margin:0;color:rgba(255,255,255,.85);font-size:12.5px}
 .thumb-lg{width:72px;height:90px;border-radius:var(--r-sm)}
 .thumb span{
   font-size:13px;font-weight:700;color:rgba(255,255,255,.95);
@@ -2502,6 +2531,9 @@ const DB = (function(){
   const pages = [], posts = [], banners = [], lookbooks = [], sizeCharts = [], shippingZones = [], integrations = [];
   const apiKeys = [], webhooks = [], campaigns = [], automations = [], segments = [], bis = [], wishlist = [];
   const taxRates = [], markets = [], subscribers = [], support = [], users = [], businesses = [], homeSlides = [];
+  const homePopup = {}, offerCard = {};
+  const HOME_POPUP_DEFAULT = {enabled:false, slides:[], frequency:"session", delay:2, cta:"Shop now", start:0, end:0};
+  const OFFER_CARD_DEFAULT = {enabled:false, code:"", title:"", subtitle:"", link:""};
   const analytics = {}, kpi = {}, settings = {}, customerNotes = {}, rum = {data:null, error:""};
   const meta = {me:"", loadedAt:0, failed:[], config:{}};
   const variantIndex = new Map();
@@ -3540,6 +3572,11 @@ const DB = (function(){
 
     fill(sizeCharts, arr(cfg.sizeCharts).length ? clone(cfg.sizeCharts) : clone(SIZE_CHARTS_DEFAULT));
     fill(homeSlides, clone(arr(cfg.homeSlides).filter(x => x && typeof x === "object")));
+    reset(homePopup);
+    Object.assign(homePopup, clone(HOME_POPUP_DEFAULT), cfg.homePopup && typeof cfg.homePopup === "object" && !Array.isArray(cfg.homePopup) ? clone(cfg.homePopup) : {});
+    homePopup.slides = arr(homePopup.slides).filter(x => x && typeof x === "object" && x.image).map((x, i) => Object.assign({id:"hp_" + i, image:"", link:"", alt:"", hidden:false}, x));
+    reset(offerCard);
+    Object.assign(offerCard, clone(OFFER_CARD_DEFAULT), cfg.offerCard && typeof cfg.offerCard === "object" && !Array.isArray(cfg.offerCard) ? clone(cfg.offerCard) : {});
     fill(shippingZones, arr(cfg.shippingZones).length ? clone(cfg.shippingZones) : []);
     fill(taxRates, arr(cfg.taxRates).length ? clone(cfg.taxRates) : [
       {region:"India — GST 5%", rate:5, applies:"Apparel up to ₹2,500 per piece", inclusive:true},
@@ -3667,7 +3704,7 @@ const DB = (function(){
     EXC_REASONS:["Too small","Too large","Damaged or defective","Wrong item received"],
     products, customers, orders, returns, exchanges, drafts, abandoned, discounts,
     payouts, transactions, disputes, staff, audit, activity, reviews,
-    pages, posts, banners, lookbooks, sizeCharts, shippingZones, integrations, homeSlides,
+    pages, posts, banners, lookbooks, sizeCharts, shippingZones, integrations, homeSlides, homePopup, offerCard,
     apiKeys, webhooks, campaigns, automations, segments, bis, wishlist,
     analytics, taxRates, markets, settings, kpi,
     subscribers, support, users, businesses, customerNotes, meta, rum,
@@ -3682,6 +3719,8 @@ const DB = (function(){
   };
   loadPrefs();
   Object.assign(settings, clone(SETTINGS_DEFAULT));
+  Object.assign(homePopup, clone(HOME_POPUP_DEFAULT));
+  Object.assign(offerCard, clone(OFFER_CARD_DEFAULT));
   loadPrefs();
   return api;
 })();
@@ -4074,7 +4113,7 @@ const Perm = (function(){
     [/^\/(orders|returns|exchanges|drafts|abandoned)(\/|$)/, "orders"],
     [/^\/collections$/, "categories"],
     [/^\/content$/, "banners"],
-    [/^\/home-slider$/, "slider"],
+    [/^\/(home-slider|home-popup)$/, "slider"],
     [/^\/discounts$/, "promos"],
     [/^\/reviews$/, "reviews"],
     [/^\/business$/, "businesses"],
@@ -4233,7 +4272,7 @@ const Perm = (function(){
     if(type === "support" || type === "subscriber") return "messages.send";
     if(type === "config"){
       const id = String(op.id || "");
-      if(id === "homeSlides") return "banners.edit";
+      if(id === "homeSlides" || id === "homePopup" || id === "offerCard") return "banners.edit";
       if(id === "campaigns" || id === "automations") return "messages.send";
       if(id === "drafts") return "orders.edit";
       if(id === "sizeCharts") return "products.edit";
@@ -12284,6 +12323,7 @@ const CatalogScreen = (function(){
           '<button class="row" data-go="/reviews"><span class="row-ico">'+U.ico("star")+'</span><span class="row-main"><span class="row-t1">Reviews</span><span class="row-t2">'+DB.reviews.filter(r => r.status === "published").length+' live</span></span>'+U.ico("chev","chev")+'</button>'+
           '<button class="row" data-go="/size-charts"><span class="row-ico">'+U.ico("ruler")+'</span><span class="row-main"><span class="row-t1">Size guide</span><span class="row-t2">'+DB.sizeCharts.length+' charts</span></span>'+U.ico("chev","chev")+'</button>'+
           '<button class="row" data-go="/home-slider"><span class="row-ico">'+U.ico("sparkle")+'</span><span class="row-main"><span class="row-t1">New &amp; upcoming slider</span><span class="row-t2">'+(DB.homeSlides.length ? DB.homeSlides.filter(s => !s.hidden).length+' live' : 'Showing new arrivals automatically')+'</span></span>'+U.ico("chev","chev")+'</button>'+
+          '<button class="row" data-go="/home-popup"><span class="row-ico">'+U.ico("megaphone")+'</span><span class="row-main"><span class="row-t1">Popup &amp; offer card</span><span class="row-t2">'+(DB.homePopup.enabled ? 'Popup on' : 'Popup off')+' · '+(DB.offerCard.enabled ? 'offer card on' : 'offer card off')+'</span></span>'+U.ico("chev","chev")+'</button>'+
         '</div></div>';
     }
     function sheet(b){
@@ -12471,6 +12511,233 @@ const CatalogScreen = (function(){
       actions:[{icon:"plus", label:"Add slide", onClick:() => sheet(null, "product")}]};
   }
 
+  function renderHomePromos(){
+    const node = U.h('<div class="view-pad"></div>');
+    const hp = DB.homePopup, oc = DB.offerCard;
+    const MAX = 6, MIN_PX = 1500;
+    const SPEC = "Use a square photo (1:1), 1500 × 1500 px or 2000 × 2000 px.";
+    const FREQ = [["session","Once per visit"],["day","Once a day"],["always","Every time the home page opens"],["once","Only once per shopper"]];
+    const DELAYS = [[0,"Right away"],[1,"After 1 second"],[2,"After 2 seconds"],[3,"After 3 seconds"],[5,"After 5 seconds"],[8,"After 8 seconds"]];
+    const live = () => hp.slides.filter(s => s && !s.hidden && s.image);
+    const promoOf = code => DB.discounts.find(d => d.code === code);
+    const promoLine = d => U.money(d.value) + " off" + (d.min ? " · orders over " + U.money(d.min) : " · any order") + (d.end ? " · ends " + U.dateShort(d.end) : "") + (d.isPrivate ? " · private" : "");
+    const storePath = v => {
+      const s = String(v || "").trim();
+      const m = s.match(/^https:\/\/(www\.)?airvane\.space(\/[^\s"'<>]*)?$/i);
+      if(m) return m[2] || "/";
+      return /^\/(?!\/)[^\s"'<>]*$/.test(s) ? s : (s ? null : "");
+    };
+    function hpState(){
+      const now = Date.now();
+      if(!hp.enabled) return ["Off", "mute"];
+      if(!live().length) return ["Add a photo", "warn"];
+      if(hp.start && hp.start > now) return ["Starts " + U.dateShort(hp.start), "info"];
+      if(hp.end && hp.end < now) return ["Ended", "mute"];
+      return ["Live", "ok"];
+    }
+    function ocState(){
+      if(!oc.enabled) return ["Off", "mute"];
+      if(!oc.code) return ["Choose a code", "warn"];
+      const d = promoOf(oc.code);
+      if(!d) return ["Code not found", "crit"];
+      if(DB.promoStatus(d) !== "active") return [DB.promoStatus(d) === "scheduled" ? "Code not started" : "Code is off", "warn"];
+      return ["Live", "ok"];
+    }
+    function paint(){
+      const hs = hpState(), os = ocState();
+      const codes = DB.discounts.filter(d => DB.promoStatus(d) === "active" || d.code === oc.code);
+      const tiles = hp.slides.map((s, i) =>
+        '<button type="button" class="hp-tile'+(s.hidden ? ' is-off' : '')+'" data-hp-edit="'+U.esc(s.id)+'" aria-label="Edit photo '+(i + 1)+'" style="background:'+DB.coverOf(s.image)+'">'+
+          '<span class="hp-n">'+(i + 1)+'</span>'+(s.hidden ? '<span class="hp-off">Hidden</span>' : '')+(s.link ? '<span class="hp-ln">'+U.ico("link")+'</span>' : '')+'</button>').join("")+
+        (hp.slides.length < MAX ? '<button type="button" class="hp-tile hp-add" data-hp-new>'+U.ico("plus")+'<span>Add photo</span></button>' : '');
+      node.innerHTML =
+        '<p class="t-sec" style="margin:0 2px 12px">Promotions shoppers see on your store. Changes go live within about a minute.</p>'+
+        '<div class="sec-hd"><h2>Home page popup</h2>'+UI.badge(hs[0], hs[1])+'</div>'+
+        '<div class="listcard"><div class="switchrow"><span class="switchrow-main"><b>Show the popup</b><small>A square photo in the centre of the home page. Shoppers close it with the ✕ or by tapping outside.</small></span>'+UI.sw("hp:on", !!hp.enabled)+'</div></div>'+
+        '<div class="hp-spec">'+U.ico("image")+'<span><b>Photo size</b>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px · JPG, PNG or WebP</span></div>'+
+        '<div class="hp-grid">'+tiles+'</div>'+
+        '<p class="t-cap" style="margin:8px 2px 0">Up to '+MAX+' photos. More than one plays as a slideshow. Tap a photo to change its link, hide it or remove it.</p>'+
+        '<div class="card" style="margin-top:14px"><div class="card-pad">'+
+          '<div class="field" style="margin-top:0"><label>When to show</label><div class="sel-wrap"><select class="inp" data-hp-f="frequency">'+
+            FREQ.map(f => '<option value="'+f[0]+'"'+(f[0] === hp.frequency ? ' selected' : '')+'>'+f[1]+'</option>').join("")+'</select></div></div>'+
+          '<div class="field"><label>Open it</label><div class="sel-wrap"><select class="inp" data-hp-f="delay">'+
+            DELAYS.map(f => '<option value="'+f[0]+'"'+(f[0] === Number(hp.delay) ? ' selected' : '')+'>'+f[1]+'</option>').join("")+'</select></div></div>'+
+          '<div class="field"><label>Button text (optional)</label><input class="inp" data-hp-f="cta" maxlength="30" value="'+U.esc(hp.cta || "")+'" placeholder="Shop now">'+
+            '<span class="hint">Shown under a photo that has a link. Leave empty to make only the photo tappable.</span></div>'+
+          '<div class="field-row"><div class="field"><label>Starts</label><input class="inp" type="date" data-hp-f="start" value="'+isoDate(hp.start)+'"></div>'+
+            '<div class="field"><label>Ends</label><input class="inp" type="date" data-hp-f="end" value="'+isoDate(hp.end)+'"></div></div>'+
+          '<span class="hint" style="display:block;margin-top:6px">Leave the dates empty to keep it running until you turn it off.</span>'+
+        '</div></div>'+
+        '<div class="btn-row" style="margin-top:12px"><button class="btn" data-hp-preview'+(live().length ? '' : ' disabled')+'>'+U.ico("eye")+'<span>Preview popup</span></button></div>'+
+        '<div class="sec"><div class="sec-hd"><h2>Offer card</h2>'+UI.badge(os[0], os[1])+'</div>'+
+          '<div class="listcard"><div class="switchrow"><span class="switchrow-main"><b>Show the offer card</b><small>A promo code card at the bottom of the home, categories, search and community pages. It shows only when it is on here.</small></span>'+UI.sw("oc:on", !!oc.enabled)+'</div></div>'+
+          '<div class="card" style="margin-top:12px"><div class="card-pad">'+
+            '<div class="field" style="margin-top:0"><label>Promo code</label><div class="sel-wrap"><select class="inp" data-oc-f="code"><option value="">Choose a code</option>'+
+              codes.map(d => '<option value="'+U.esc(d.code)+'"'+(d.code === oc.code ? ' selected' : '')+'>'+U.esc(d.code + " — " + promoLine(d))+'</option>').join("")+'</select></div>'+
+              (codes.length ? '<span class="hint">The amount, minimum order and end date come from the code itself.</span>' : '<span class="hint">No active codes yet. Create one in Discounts first.</span>')+'</div>'+
+            '<div class="field"><label>Title (optional)</label><input class="inp" data-oc-f="title" maxlength="70" value="'+U.esc(oc.title || "")+'" placeholder="Flat ₹200 off your order"></div>'+
+            '<div class="field"><label>Short line (optional)</label><input class="inp" data-oc-f="subtitle" maxlength="120" value="'+U.esc(oc.subtitle || "")+'" placeholder="On orders above ₹1,000"></div>'+
+            '<div class="field"><label>Button link (optional)</label><input class="inp" data-oc-f="link" maxlength="300" autocapitalize="off" value="'+U.esc(oc.link || "")+'" placeholder="/categories?sort=discount">'+
+              '<span class="hint">Starts with /. Leave empty to open the sale page.</span></div>'+
+          '</div></div>'+
+          (codes.length ? '' : '<div class="btn-row" style="margin-top:12px"><button class="btn" data-go="/discounts">'+U.ico("percent")+'<span>Open Discounts</span></button></div>')+
+        '</div>';
+    }
+
+    function measure(src){
+      return new Promise(res => {
+        const im = new Image();
+        let done = false;
+        const fin = v => { if(!done){ done = true; res(v); } };
+        im.onload = () => fin({w:im.naturalWidth, h:im.naturalHeight});
+        im.onerror = () => fin(null);
+        setTimeout(() => fin(null), 12000);
+        im.src = src;
+      });
+    }
+    function sizeProblem(d){
+      if(!d) return "Couldn't open this photo. Check the link or upload it again.";
+      const tag = "This photo is " + d.w + " × " + d.h + " px. ";
+      if(Math.abs(d.w - d.h) > Math.max(d.w, d.h) * 0.01) return tag + SPEC;
+      if(Math.min(d.w, d.h) < MIN_PX) return tag + "It is too small. " + SPEC;
+      return "";
+    }
+
+    function sheet(s){
+      const isNew = !s;
+      const w = isNew ? {id:"hp_" + Date.now().toString(36), image:"", link:"", alt:"", hidden:false} : JSON.parse(JSON.stringify(s));
+      const idx = isNew ? -1 : hp.slides.indexOf(s);
+      let checked = w.image;
+      const h = UI.sheet({
+        title:isNew ? "Add popup photo" : "Edit popup photo",
+        body:
+          '<div class="hp-pick" data-hp-prev style="background:'+DB.coverOf(w.image)+'">'+(w.image ? '' : '<span>'+U.ico("image")+'<b>Square photo</b><small>1500 × 1500 or 2000 × 2000 px</small></span>')+'</div>'+
+          '<div class="field"><label>Photo</label><div style="display:flex;gap:8px">'+
+            '<input class="inp" data-hp-img inputmode="url" autocapitalize="off" placeholder="https://" value="'+U.esc(w.image)+'">'+
+            '<label class="btn" style="flex:none;cursor:pointer">'+U.ico("upload")+'<span>Upload</span><input type="file" accept="image/jpeg,image/png,image/webp" data-hp-file hidden></label></div>'+
+            '<span class="hint" data-hp-hint>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px.</span></div>'+
+          '<div class="field"><label>Link when tapped (optional)</label><input class="inp" data-hp-link maxlength="300" autocapitalize="off" value="'+U.esc(w.link)+'" placeholder="/categories?category=Sarees"></div>'+
+          '<div class="field"><label>Describe the photo (optional)</label><input class="inp" data-hp-alt maxlength="120" value="'+U.esc(w.alt)+'" placeholder="Festive sale, up to 40% off"><span class="hint">Read out by screen readers.</span></div>'+
+          '<div class="listcard" style="margin-top:14px"><div class="switchrow"><span class="switchrow-main"><b>Show this photo</b><small>Turn off to hide it without deleting it</small></span>'+UI.sw("hp:show", !w.hidden)+'</div></div>'+
+          (idx > 0 ? '<button type="button" class="btn" data-hp-first style="margin-top:12px;width:100%">'+U.ico("up")+'<span>Show this photo first</span></button>' : ''),
+        footer:(isNew ? '' : '<button class="btn btn-crit" data-del>Delete</button>')+'<button class="btn btn-pri" data-ok>'+(isNew ? "Add photo" : "Save")+'</button>'
+      });
+      UI.bindSwitches(h.el);
+      const inp = U.qs("[data-hp-img]", h.el), prev = U.qs("[data-hp-prev]", h.el), hint = U.qs("[data-hp-hint]", h.el);
+      const say = (t, bad) => { hint.textContent = t; hint.classList.toggle("hp-bad", !!bad); };
+      const show = () => { const v = inp.value.trim(); prev.style.background = DB.coverOf(v); prev.innerHTML = v ? '' : '<span>'+U.ico("image")+'<b>Square photo</b><small>1500 × 1500 or 2000 × 2000 px</small></span>'; };
+      inp.addEventListener("input", show);
+      U.qs("[data-hp-file]", h.el).addEventListener("change", async e => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if(!file) return;
+        say("Checking photo size…");
+        const local = URL.createObjectURL(file);
+        const bad = sizeProblem(await measure(local));
+        URL.revokeObjectURL(local);
+        if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return; }
+        say("Uploading…");
+        const url = await Files.upload(file);
+        if(!url){ say("Upload failed. Try again or paste a link.", true); return; }
+        inp.value = url; checked = url; show();
+        say("Uploaded · square photo ready");
+      });
+      U.qs("[data-ok]", h.el).onclick = async () => {
+        const img = inp.value.trim();
+        if(!/^https:\/\/[^\s"'<>]+$/i.test(img)){ UI.toast("Add a photo (upload it or paste an https link)", {kind:"crit"}); return; }
+        if(img !== checked){
+          say("Checking photo size…");
+          const bad = sizeProblem(await measure(img));
+          if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return; }
+          checked = img;
+        }
+        const link = storePath(U.qs("[data-hp-link]", h.el).value);
+        if(link === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); return; }
+        w.image = img; w.link = link; w.alt = U.qs("[data-hp-alt]", h.el).value.trim();
+        const sw = U.qs('.sw[data-k="hp:show"]', h.el);
+        w.hidden = !!sw && sw.getAttribute("aria-checked") !== "true";
+        if(isNew){
+          if(hp.slides.length >= MAX){ UI.toast("The popup holds up to " + MAX + " photos", {kind:"crit"}); return; }
+          hp.slides.push(w);
+        } else { const i = hp.slides.indexOf(s); if(i >= 0) hp.slides[i] = w; }
+        h.close(); paint();
+        UI.toast(isNew ? (hp.enabled ? "Photo added to the popup" : "Photo added. Turn on Show the popup to make it live") : "Photo saved", {kind:"ok"});
+      };
+      const first = U.qs("[data-hp-first]", h.el);
+      if(first) first.onclick = () => { const i = hp.slides.indexOf(s); if(i > 0){ hp.slides.splice(i, 1); hp.slides.unshift(s); } h.close(); paint(); UI.toast("Moved to first", {kind:"ok"}); };
+      const del = U.qs("[data-del]", h.el);
+      if(del) del.onclick = async () => {
+        h.close();
+        if(!(await UI.confirm({title:"Remove this photo?", message:"It will no longer show in the popup.", danger:true, confirmLabel:"Remove"}))) return;
+        const i = hp.slides.indexOf(s); if(i >= 0) hp.slides.splice(i, 1);
+        paint(); UI.toast("Photo removed");
+      };
+    }
+
+    function preview(){
+      const list = live();
+      if(!list.length) return;
+      let i = 0;
+      const ov = U.h('<div class="hp-pv" role="dialog" aria-modal="true" aria-label="Popup preview"><div class="hp-pv-box">'+
+        '<button type="button" class="hp-pv-x" data-x aria-label="Close preview">'+U.ico("close")+'</button>'+
+        '<img class="hp-pv-img" alt="" data-im><div class="hp-pv-dots" data-dots></div><div class="hp-pv-cta" data-cta></div></div>'+
+        '<p class="hp-pv-cap">Preview · how shoppers see the popup</p></div>');
+      const im = U.qs("[data-im]", ov), dots = U.qs("[data-dots]", ov), cta = U.qs("[data-cta]", ov);
+      const draw = () => {
+        const s = list[i];
+        im.src = s.image; im.alt = s.alt || "";
+        dots.innerHTML = list.length > 1 ? list.map((x, k) => '<i class="'+(k === i ? 'on' : '')+'"></i>').join("") : '';
+        cta.textContent = s.link && hp.cta ? hp.cta + " →" : "";
+        cta.hidden = !(s.link && hp.cta);
+      };
+      draw();
+      let t = list.length > 1 ? setInterval(() => { i = (i + 1) % list.length; draw(); }, 3500) : 0;
+      const close = () => { clearInterval(t); t = 0; document.removeEventListener("keydown", onKey); ov.remove(); };
+      const onKey = e => { if(e.key === "Escape") close(); };
+      ov.addEventListener("click", e => { if(e.target === ov || e.target.closest("[data-x]")) close(); });
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(ov);
+    }
+
+    paint();
+    UI.bindSwitches(node, (k, on) => {
+      if(k === "hp:on"){
+        hp.enabled = on;
+        UI.toast(on ? (live().length ? "Popup is live" : "Popup is on. Add a photo to show it") : "Popup turned off", {kind:on ? "ok" : undefined});
+      }
+      if(k === "oc:on"){
+        oc.enabled = on;
+        UI.toast(on ? (oc.code ? "Offer card is live" : "Offer card is on. Choose a promo code") : "Offer card turned off", {kind:on ? "ok" : undefined});
+      }
+      paint();
+    });
+    U.on(node, "change", "[data-hp-f]", (e,t) => {
+      const k = t.dataset.hpF, v = t.value;
+      if(k === "frequency") hp.frequency = v;
+      else if(k === "delay") hp.delay = Math.max(0, Number(v) || 0);
+      else if(k === "cta") hp.cta = v.trim().slice(0, 30);
+      else if(k === "start" || k === "end"){
+        const start = k === "start" ? parseDate(v) : hp.start, end = k === "end" ? parseDate(v, true) : hp.end;
+        if(start && end && end < start){ UI.toast("End date is before the start date", {kind:"crit"}); paint(); return; }
+        hp.start = start || 0; hp.end = end || 0;
+      }
+      paint();
+    });
+    U.on(node, "change", "[data-oc-f]", (e,t) => {
+      const k = t.dataset.ocF, v = t.value.trim();
+      if(k === "link"){
+        const p = storePath(v);
+        if(p === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); paint(); return; }
+        oc.link = p;
+      } else oc[k] = k === "code" ? v.toUpperCase() : v;
+      paint();
+    });
+    U.on(node, "click", "[data-hp-new]", () => sheet(null));
+    U.on(node, "click", "[data-hp-edit]", (e,t) => { const s = hp.slides.find(x => x.id === t.dataset.hpEdit); if(s) sheet(s); });
+    U.on(node, "click", "[data-hp-preview]", () => preview());
+    return {title:"Home promotions", eyebrow:"Home page", tab:"more", node};
+  }
+
   function renderSizeCharts(){
     const node = U.h('<div class="view-pad"></div>');
     function paint(){
@@ -12579,7 +12846,7 @@ const CatalogScreen = (function(){
 
   return {renderInventory, renderCollections, renderDiscounts, renderMarketing, renderReturns,
     renderExchanges, renderDrafts, renderAbandoned, renderReviews, renderContent,
-    renderSizeCharts, renderHomeSlides, renderBis, renderWishlist, newDiscount, returnSheet, imageField, bindImageField, readImage};
+    renderSizeCharts, renderHomeSlides, renderHomePromos, renderBis, renderWishlist, newDiscount, returnSheet, imageField, bindImageField, readImage};
 })();
 
 const SystemScreen = (function(){
@@ -13137,7 +13404,7 @@ const SystemScreen = (function(){
         promos:DB.discounts.map(d => DB.projectPromo(d)),
         reviews:DB.reviews.map(r => DB.projectReview(r)),
         subscribers:DB.subscribers.map(s => ({email:s.email, status:s.status})),
-        sizeCharts:DB.sizeCharts, homeSlides:DB.homeSlides, taxRates:DB.taxRates, pages:DB.pages, posts:DB.posts, campaigns:DB.campaigns
+        sizeCharts:DB.sizeCharts, homeSlides:DB.homeSlides, homePopup:DB.homePopup, offerCard:DB.offerCard, taxRates:DB.taxRates, pages:DB.pages, posts:DB.posts, campaigns:DB.campaigns
       };
       Files.download("airvane-backup-" + stamp() + ".json", JSON.stringify(data, null, 2), "application/json");
     }catch(e){
@@ -13177,6 +13444,7 @@ const SystemScreen = (function(){
             '<div class="t-cap" style="margin-top:6px">One message per line, up to 6. They scroll at the top of the home page. Leave empty to show the default messages.</div></div>'+
         '</div>'+
         link("New & upcoming slider", "sparkle", 'data-go="/home-slider"')+
+        link("Popup & offer card", "megaphone", 'data-go="/home-popup"')+
         link("Size charts", "ruler", 'data-go="/size-charts"')+
         link("Support messages", "chat", 'data-go="/support"')+
         link("Preview the live store", "globe", 'data-open="'+U.esc(siteUrl())+'"')+
@@ -13701,6 +13969,7 @@ const MoreScreen = (function(){
     ]},
     {label:"Storefront", items:[
       {label:"New & upcoming slider", icon:"sparkle", path:"/home-slider"},
+      {label:"Popup & offer card", icon:"megaphone", path:"/home-popup"},
       {label:"Content & lookbooks", icon:"image", path:"/content"},
       {label:"Shipping & delivery", icon:"truck", path:"/shipping"},
       {label:"Locations", icon:"pin", path:"/locations"}
@@ -14382,6 +14651,8 @@ const Sync = (function(){
     settings:() => DB.projectSettings(),
     sizeCharts:() => DB.sizeCharts,
     homeSlides:() => DB.homeSlides,
+    homePopup:() => DB.homePopup,
+    offerCard:() => DB.offerCard,
     shippingZones:() => DB.shippingZones,
     taxRates:() => DB.taxRates,
     markets:() => DB.markets,
@@ -15104,6 +15375,7 @@ Router.register("/reviews", () => CatalogScreen.renderReviews());
 Router.register("/content", () => CatalogScreen.renderContent());
 Router.register("/size-charts", () => CatalogScreen.renderSizeCharts());
 Router.register("/home-slider", () => CatalogScreen.renderHomeSlides());
+Router.register("/home-popup", () => CatalogScreen.renderHomePromos());
 Router.register("/back-in-stock", () => CatalogScreen.renderBis());
 Router.register("/wishlists", () => CatalogScreen.renderWishlist());
 Router.register("/finance", () => FinanceScreen.renderOverview());

@@ -11748,7 +11748,8 @@ const CatalogScreen = (function(){
 
   function discountFields(d){
     return '<div class="field" style="margin-top:14px"><label>Amount off</label><div class="inp-pre"><span>₹</span><input class="inp" data-val inputmode="numeric" value="'+(d.value || "")+'"></div></div>'+
-      '<div class="field"><label>Minimum order value</label><div class="inp-pre"><span>₹</span><input class="inp" data-min inputmode="numeric" value="'+(d.min || 0)+'"></div></div>'+
+      '<div class="field"><label>Minimum order value</label><div class="inp-pre"><span>₹</span><input class="inp" data-min inputmode="numeric" value="'+(d.min || 0)+'" placeholder="0"></div>'+
+        '<span class="hint">The code works only when the cart total is this amount or more. Below it, customers see how much more to add and the code is not applied. Use 0 for any order.</span></div>'+
       '<div class="field"><label>Total uses allowed</label><input class="inp" data-lim inputmode="numeric" value="'+(d.limit || "")+'" placeholder="Unlimited"></div>'+
       '<div class="field-row"><div class="field"><label>Starts</label><input class="inp" type="date" data-start value="'+isoDate(d.start)+'"></div>'+
         '<div class="field"><label>Ends</label><input class="inp" type="date" data-end value="'+isoDate(d.end)+'"></div></div>'+
@@ -11760,8 +11761,10 @@ const CatalogScreen = (function(){
     if(val <= 0){ UI.toast("Enter the amount off", {kind:"crit"}); return false; }
     const start = parseDate(U.qs("[data-start]", el).value), end = parseDate(U.qs("[data-end]", el).value, true);
     if(start && end && end < start){ UI.toast("End date is before the start date", {kind:"crit"}); return false; }
+    const min = Math.max(0, parseInt(U.qs("[data-min]", el).value, 10) || 0);
+    if(min > 0 && val >= min){ UI.toast("Amount off must be less than the minimum order value", {kind:"crit"}); return false; }
     d.value = val;
-    d.min = Math.max(0, parseInt(U.qs("[data-min]", el).value, 10) || 0);
+    d.min = min;
     d.limit = Math.max(0, parseInt(U.qs("[data-lim]", el).value, 10) || 0);
     d.start = start || d.start || Date.now();
     d.end = end;

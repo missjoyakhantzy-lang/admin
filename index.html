@@ -2040,6 +2040,41 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 @media (prefers-reduced-motion:reduce){
   .vm *,.vm-det *{animation:none!important;transition:none!important}
 }
+html.is-staff [data-go="/staff"],html.is-staff [data-path="/staff"],[data-perm-off="hide"]{display:none!important}
+[data-perm-off="ro"]{opacity:.45;cursor:not-allowed}
+.perm-banner{margin-bottom:12px}
+.view-flush > .perm-banner{margin:12px 16px 4px}
+.perm-back{display:flex;justify-content:center;margin-top:16px}
+.stf-sum{display:block;font-size:12.5px;line-height:1.4;color:var(--tx-3);margin-top:3px;white-space:normal}
+.stf-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.stf-off .avatar{filter:grayscale(1);opacity:.6}
+.stf-skel{pointer-events:none}
+.stf-sk-a{width:36px;height:36px;border-radius:50%;flex:none}
+.stf-sk-1{display:block;width:46%;height:12px;margin-bottom:8px}
+.stf-sk-2{display:block;width:68%;height:10px}
+.stf-who{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.stf-who b{display:block;font-size:15px;font-weight:650}
+.stf-who small{display:block;font-size:12.5px;color:var(--tx-3);margin-top:2px}
+.stf-pw{display:flex;gap:8px}
+.stf-pw .inp{flex:1;min-width:0}
+.stf-pw .btn{flex:none;width:44px;padding:0}
+.stf-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 2px 10px}
+.stf-ph b{display:block;font-size:15px;font-weight:650}
+.stf-ph small{display:block;font-size:12.5px;color:var(--tx-3);margin-top:2px}
+.stf-ph em{flex:none;font-style:normal;font-size:12.5px;font-weight:600;color:var(--tx-2)}
+.stf-quick{margin-bottom:10px}
+.stf-area{padding:12px 14px}
+.stf-area + .stf-area{border-top:1px solid var(--hairline)}
+.stf-area-hd b{display:block;font-size:14px;font-weight:620}
+.stf-area-hd small{display:block;font-size:12px;color:var(--tx-3);margin-top:1px}
+.stf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.stf-act{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 8px;border:1px solid var(--border);border-radius:var(--r-pill);background:var(--surface);color:var(--tx-2);font-size:13.5px;font-weight:560;transition:background .15s,border-color .15s,color .15s}
+.stf-act .cbox{width:18px;height:18px;border-radius:5px}
+.stf-act .cbox svg{width:12px;height:12px}
+.stf-act[aria-checked="true"]{border-color:var(--acc);background:var(--acc-weak);color:var(--tx)}
+.stf-act:active{transform:scale(.97)}
+.stf-own{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12.5px;color:var(--tx-3)}
+.stf-own svg{width:14px;height:14px;flex:none}
 </style>
 </head>
 <body>
@@ -3988,6 +4023,290 @@ const Charts = (function(){
 
   return { spark, area, barPairs, donut, hbars, funnel, stackbar, legend, release, releaseAll, downsample };
 })();
+const Perm = (function(){
+  const AREAS = [
+    {k:"products", label:"Products", acts:["create","edit","delete"]},
+    {k:"orders", label:"Orders", acts:["edit"]},
+    {k:"categories", label:"Categories", acts:["create","edit","delete"]},
+    {k:"collections", label:"Collections", acts:["create","edit","delete"]},
+    {k:"banners", label:"Banners", acts:["create","edit","delete"]},
+    {k:"promos", label:"Promo codes", acts:["create","edit","delete"]},
+    {k:"reviews", label:"Reviews", acts:["approve","delete"]},
+    {k:"businesses", label:"Business accounts", acts:["review"]},
+    {k:"settings", label:"Settings", acts:["edit"]},
+    {k:"messages", label:"Messages", acts:["send"]}
+  ];
+  const HINT = {
+    products:"Products, stock and size charts",
+    orders:"Status, shipping, refunds, returns, exchanges and drafts",
+    categories:"Shop menu categories",
+    collections:"Collection cards on the home page",
+    banners:"Home banners and the new & upcoming slider",
+    promos:"Discount and promo codes",
+    reviews:"Publish, hide, reply to and delete reviews",
+    businesses:"Approve or reject business sign-ups",
+    settings:"Store, shipping, tax, markets and notification settings",
+    messages:"Customer emails, support replies and campaigns"
+  };
+  const ACT = {create:"Add", edit:"Edit", delete:"Delete", approve:"Approve", review:"Review", send:"Send"};
+  const VERB = {create:"add", edit:"change", delete:"delete", approve:"moderate", review:"review", send:"send"};
+  const NOUN = {products:"products", orders:"orders", categories:"categories", collections:"collection cards", banners:"banners", promos:"promo codes",
+    reviews:"reviews", businesses:"business accounts", settings:"store settings", messages:"messages"};
+  const KIND = {
+    products:{create:"create", edit:"edit", delete:"delete"},
+    productcfg:{create:"products.edit", edit:"products.edit", delete:"products.edit"},
+    newproduct:{create:"products.create", edit:"products.create", delete:"products.create"},
+    orders:{create:"edit", edit:"edit", delete:"edit"},
+    categories:{create:"create", edit:"edit", delete:"delete"},
+    collections:{create:"create", edit:"edit", delete:"delete"},
+    banners:{create:"create", edit:"edit", delete:"delete"},
+    slider:{create:"banners.edit", edit:"banners.edit", delete:"banners.edit"},
+    promos:{create:"create", edit:"edit", delete:"delete"},
+    reviews:{create:"approve", edit:"approve", delete:"delete"},
+    businesses:{create:"review", edit:"review", delete:"review"},
+    settings:{create:"edit", edit:"edit", delete:"edit"},
+    messages:{create:"send", edit:"send", delete:"send"}
+  };
+  const ROUTES = [
+    [/^\/products\/new$/, "newproduct"],
+    [/^\/(products|inventory)(\/|$)/, "products"],
+    [/^\/size-charts$/, "productcfg"],
+    [/^\/(orders|returns|exchanges|drafts|abandoned)(\/|$)/, "orders"],
+    [/^\/collections$/, "categories"],
+    [/^\/content$/, "banners"],
+    [/^\/home-slider$/, "slider"],
+    [/^\/discounts$/, "promos"],
+    [/^\/reviews$/, "reviews"],
+    [/^\/business$/, "businesses"],
+    [/^\/(support|marketing|back-in-stock)$/, "messages"],
+    [/^\/(settings|shipping|taxes|markets|locations|notifications|integrations|cloud-upload)$/, "settings"],
+    [/^\/(customers|segments)(\/|$)/, "customers"]
+  ];
+  const ATTR = {
+    "data-new":"create", "data-newcat":"create", "data-newlb":"create", "data-savecat":"create",
+    "data-del":"delete", "data-delete":"delete",
+    "data-edit":"edit", "data-edit-org":"edit", "data-edit-seo":"edit", "data-edit-price":"edit", "data-edit-note":"edit", "data-edit-desc":"edit",
+    "data-colours-edit":"edit", "data-fulfil":"edit", "data-delivered":"edit", "data-refund":"edit", "data-add-tag":"edit", "data-addtag":"edit",
+    "data-addc":"edit", "data-adds":"edit", "data-addsize":"edit", "data-add":"edit", "data-addrow":"edit", "data-addcol":"edit",
+    "data-reply-send":"edit", "data-publish":"edit", "data-pub":"edit", "data-rej":"edit", "data-rep":"edit", "data-dec":"edit", "data-send":"edit",
+    "data-ok":"save", "data-save":"save"
+  };
+  const TYPE_AREA = {product:"products", promo:"promos", banner:"banners", collection:"collections", category:"categories"};
+  let role = "owner", perms = {}, lastDeny = 0, raf = 0, observing = false;
+
+  function norm(p){
+    const o = {};
+    AREAS.forEach(a => {
+      o[a.k] = {};
+      a.acts.forEach(x => { o[a.k][x] = !!(p && p[a.k] && p[a.k][x] === true); });
+    });
+    return o;
+  }
+  function set(me){
+    role = me && String(me.role || "").toLowerCase() === "staff" ? "staff" : "owner";
+    perms = role === "staff" ? norm(me.permissions) : {};
+    document.documentElement.classList.toggle("is-staff", role === "staff");
+    if(role === "staff") observe();
+    schedule();
+  }
+  const isOwner = () => role !== "staff";
+  function can(area, act){
+    if(role !== "staff") return true;
+    const a = perms[area];
+    return !!(a && a[act]);
+  }
+  function allows(need){
+    if(role !== "staff" || !need) return true;
+    if(need === "owner") return false;
+    const i = need.indexOf(".");
+    return i > 0 && can(need.slice(0, i), need.slice(i + 1));
+  }
+  function full(area, v){ return v.indexOf(".") > 0 ? v : area + "." + v; }
+  function canAny(area){
+    if(role !== "staff") return true;
+    const m = KIND[area];
+    return !!m && ["create", "edit", "delete"].some(k => allows(full(area, m[k])));
+  }
+  function count(p){
+    let n = 0;
+    AREAS.forEach(a => a.acts.forEach(x => { if(p && p[a.k] && p[a.k][x]) n++; }));
+    return n;
+  }
+  function summary(p){
+    const parts = [];
+    AREAS.forEach(a => {
+      const on = a.acts.filter(x => p && p[a.k] && p[a.k][x]);
+      if(on.length) parts.push(a.label + ": " + on.map(x => ACT[x].toLowerCase()).join(", "));
+    });
+    return parts.length ? parts.join(" · ") : "View only";
+  }
+
+  function curPath(){ return (location.hash.slice(1) || "/home").split("?")[0]; }
+  function areaOf(path){
+    const p = path || curPath();
+    for(const r of ROUTES) if(r[0].test(p)) return r[1];
+    return "";
+  }
+  function needFor(area, kind){
+    if(!area || !kind) return "";
+    const m = KIND[area];
+    if(!m) return "owner";
+    if(kind === "save"){
+      const c = needFor(area, "create");
+      return allows(c) ? c : needFor(area, "edit");
+    }
+    return full(area, m[kind]);
+  }
+  function labelKind(t){
+    const l = String(t || "").trim().toLowerCase();
+    if(!l || /whatsapp|copy|export|print|view|download|search|scan|share|filter|sort|refresh|date range/.test(l)) return "";
+    if(/^(add|remove) (colou?rs?|sizes?)\b/.test(l)) return "edit";
+    if(/^(new|add|create|duplicate|import)\b/.test(l)) return "create";
+    if(/^(delete|remove)\b/.test(l)) return "delete";
+    if(/^(send|resend|email)\b|\bemail\b/.test(l)) return "mail";
+    if(/^(edit|archive|unarchive|restore|save|mark|change|set|approve|reject|publish|unpublish|refund|cancel order|fulfil|ship|move|reply|update|assign|adjust|hide|tag|paid|reopen|rename|regenerate|distribute|bulk edit|enable|disable)\b/.test(l)) return "edit";
+    return "";
+  }
+  function attrKind(el){
+    if(el.classList.contains("sw") || el.getAttribute("role") === "switch") return "edit";
+    const at = el.attributes;
+    for(let i = 0; i < at.length; i++){
+      const k = ATTR[at[i].name];
+      if(k) return k;
+    }
+    return "";
+  }
+  function need(el){
+    if(!el || el.nodeType !== 1) return "";
+    const exp = el.getAttribute("data-perm");
+    if(exp) return exp;
+    let k = attrKind(el);
+    if(!k && (el.hasAttribute("data-ab") || el.hasAttribute("data-ba") || el.classList.contains("as-item"))) k = labelKind(el.getAttribute("aria-label") || el.textContent);
+    if(!k) return "";
+    if(k === "save" && /^(search|find|use|clear|apply filters?)$/i.test(String(el.textContent || "").trim())) return "";
+    if(k === "mail") return "messages.send";
+    let area = areaOf();
+    const key = el.getAttribute("data-k") || "";
+    if(area === "categories" && (el.hasAttribute("data-newlb") || /^lb:/.test(key))) area = "collections";
+    return needFor(area, k);
+  }
+  function check(el){
+    if(role !== "staff") return true;
+    const n = need(el);
+    if(!n || allows(n)) return true;
+    deny(n);
+    return false;
+  }
+  function item(it){
+    if(role !== "staff" || !it) return true;
+    if(it.perm) return allows(it.perm);
+    const k = labelKind(it.label);
+    return allows(k === "mail" ? "messages.send" : needFor(areaOf(), k));
+  }
+
+  function deny(n){
+    const now = Date.now();
+    if(now - lastDeny < 1200) return;
+    lastDeny = now;
+    let msg;
+    if(n === "owner") msg = "Only the store owner can do this.";
+    else if(!n) msg = "You don't have permission to make this change. Ask the store owner for access.";
+    else {
+      const i = n.indexOf("."), a = n.slice(0, i), x = n.slice(i + 1);
+      msg = "You don't have permission to " + (VERB[x] || "change") + " " + (NOUN[a] || "this") + ". Ask the store owner for access.";
+    }
+    UI.toast(msg, {kind:"crit", duration:4600});
+  }
+  function isDenied(e){
+    if(!e) return false;
+    if(typeof e === "object" && e.status === 403) return true;
+    return /permission|forbidden|not allowed|\b403\b/i.test(String(typeof e === "object" ? (e.message || e.error || "") : e));
+  }
+
+  function opNeed(op){
+    const type = String(op._key || op.ref || "").split("|")[0];
+    const kind = op.op === "create" ? "create" : op.op === "delete" ? "delete" : "edit";
+    if(TYPE_AREA[type]) return TYPE_AREA[type] + "." + kind;
+    if(type === "order" || type === "ret" || type === "exc") return "orders.edit";
+    if(type === "review") return op.op === "delete" ? "reviews.delete" : "reviews.approve";
+    if(type === "business") return "businesses.review";
+    if(type === "support" || type === "subscriber") return "messages.send";
+    if(type === "config"){
+      const id = String(op.id || "");
+      if(id === "homeSlides") return "banners.edit";
+      if(id === "campaigns" || id === "automations") return "messages.send";
+      if(id === "drafts") return "orders.edit";
+      if(id === "sizeCharts") return "products.edit";
+      return "settings.edit";
+    }
+    return "owner";
+  }
+
+  function blockRoute(path){
+    if(role !== "staff") return "";
+    let n = "";
+    if(path === "/staff") n = "owner";
+    else if(path === "/products/new") n = "products.create";
+    else if(/^\/products\/[^/]+\/edit$/.test(path)) n = "products.edit";
+    return n && !allows(n) ? n : "";
+  }
+  function blockedScreen(n){
+    const msg = n === "owner" ? "Only the store owner can manage staff and their access." :
+      n === "products.create" ? "You can see every product, but adding products is turned off for your account. Ask the store owner for access." :
+      "You can see this product, but editing products is turned off for your account. Ask the store owner for access.";
+    const node = U.h('<div class="view-pad">'+UI.empty({icon:"lock", title:"You don't have permission", message:msg})+
+      '<div class="perm-back"><button class="btn" data-perm-back>'+U.ico("back")+'<span>Go back</span></button></div></div>');
+    U.qs("[data-perm-back]", node).onclick = () => { if(history.length > 1) history.back(); else Router.go("/home"); };
+    return {title:"No access", eyebrow:"Permissions", tab:"more", node};
+  }
+  function banner(view, path){
+    if(role !== "staff" || !view) return;
+    const area = areaOf(path);
+    if(!area || canAny(area)) return;
+    const b = U.h('<div class="banner perm-banner" role="note">'+U.ico("lock")+'<span><b>View only.</b> You can see everything here, but changes are turned off for your account. Ask the store owner if you need access.</span></div>');
+    view.insertBefore(b, view.firstChild);
+  }
+
+  function scan(){
+    raf = 0;
+    if(role !== "staff"){
+      U.qsa("[data-perm-off]").forEach(el => { el.removeAttribute("data-perm-off"); el.removeAttribute("aria-disabled"); });
+      return;
+    }
+    U.qsa("button,[role=switch],[data-perm]").forEach(el => {
+      const n = need(el);
+      if(n && !allows(n)){
+        const v = el.classList.contains("sw") || el.getAttribute("role") === "switch" ? "ro" : "hide";
+        if(el.getAttribute("data-perm-off") !== v){ el.setAttribute("data-perm-off", v); el.setAttribute("aria-disabled", "true"); }
+      } else if(el.hasAttribute("data-perm-off")){ el.removeAttribute("data-perm-off"); el.removeAttribute("aria-disabled"); }
+    });
+  }
+  function schedule(){
+    if(raf) return;
+    raf = requestAnimationFrame(scan);
+  }
+  function observe(){
+    if(observing || typeof MutationObserver !== "function") return;
+    observing = true;
+    new MutationObserver(schedule).observe(document.body, {childList:true, subtree:true});
+  }
+  document.addEventListener("click", e => {
+    if(role !== "staff") return;
+    const t = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+    const el = t && t.closest("button,[role=switch],[data-perm]");
+    if(!el) return;
+    const n = need(el);
+    if(n && !allows(n)){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      deny(n);
+    }
+  }, true);
+
+  return {AREAS, HINT, ACT, norm, set, isOwner, can, allows, canAny, count, summary, areaOf, item, check, deny, isDenied, opNeed, blockRoute, blockedScreen, banner, schedule,
+    get role(){ return role; }, get perms(){ return perms; }};
+})();
 const UI = (function(){
   const host = U.qs("#sheetHost");
   const scrim = U.qs("#scrim");
@@ -4102,11 +4421,11 @@ const UI = (function(){
   }
 
   function actionSheet(cfg){
-    const items = cfg.items.filter(Boolean);
+    const items = cfg.items.filter(Boolean).filter(it => Perm.item(it));
     let s = '<div class="asheet" role="dialog" aria-modal="true"><div class="as-group">';
     if(cfg.title) s += '<div class="as-title"><b>'+U.esc(cfg.title)+'</b>'+(cfg.subtitle ? '<small>'+U.esc(cfg.subtitle)+'</small>' : '')+'</div>';
     items.forEach((it,i) => {
-      s += '<button class="as-item'+(it.danger ? ' crit' : '')+'" data-i="'+i+'"'+(it.disabled ? ' disabled' : '')+'>'+
+      s += '<button class="as-item'+(it.danger ? ' crit' : '')+'" data-i="'+i+'"'+(it.perm ? ' data-perm="'+U.esc(it.perm)+'"' : '')+(it.disabled ? ' disabled' : '')+'>'+
            (it.icon ? U.ico(it.icon) : '')+'<span>'+U.esc(it.label)+'</span>'+
            (it.meta ? '<span class="tx-3" style="margin-left:auto;font-size:13px">'+U.esc(it.meta)+'</span>' : '')+'</button>';
     });
@@ -4179,11 +4498,12 @@ const UI = (function(){
     });
 
     function enter(cfg){
+      cfg.actions = cfg.actions.filter(a => Perm.item(a));
       active = cfg;
       bar.hidden = false;
       U.qs("#tabbar").hidden = true;
       actionsEl.innerHTML = cfg.actions.map((a,i) =>
-        '<button class="btn btn-sm'+(a.danger ? ' btn-crit' : a.primary ? ' btn-pri' : '')+'" data-ba="'+i+'">'+
+        '<button class="btn btn-sm'+(a.danger ? ' btn-crit' : a.primary ? ' btn-pri' : '')+'" data-ba="'+i+'"'+(a.perm ? ' data-perm="'+U.esc(a.perm)+'"' : '')+'>'+
         (a.icon ? U.ico(a.icon) : '')+'<span>'+U.esc(a.label)+'</span></button>').join("");
       render();
       haptic(12);
@@ -4408,6 +4728,7 @@ const UI = (function(){
       if(e.target.closest("[data-stepper]") || e.target.closest("input") || e.target.closest("select")) return;
       const sw = t.classList.contains("sw") ? t : U.qs(".sw", t);
       if(!sw) return;
+      if(!Perm.check(sw)) return;
       const on = sw.getAttribute("aria-checked") === "true";
       sw.setAttribute("aria-checked", on ? "false" : "true");
       haptic(6);
@@ -4657,11 +4978,12 @@ const Router = (function(){
     abEyebrow.textContent = cfg.eyebrow || "";
     const isRoot = !!TAB_ROOTS[currentPath];
     abBack.hidden = isRoot || trail.length <= 1;
-    abActions.innerHTML = (cfg.actions || []).map((a,i) =>
-      '<button class="ab-btn" data-ab="'+i+'" aria-label="'+U.esc(a.label)+'">'+U.ico(a.icon)+
+    const acts = (cfg.actions || []).filter(a => Perm.item(a));
+    abActions.innerHTML = acts.map((a,i) =>
+      '<button class="ab-btn" data-ab="'+i+'" aria-label="'+U.esc(a.label)+'"'+(a.perm ? ' data-perm="'+U.esc(a.perm)+'"' : '')+'>'+U.ico(a.icon)+
       (a.badge ? '<span class="tab-badge" style="top:4px;left:24px">'+U.esc(a.badge)+'</span>' : '')+'</button>'
     ).join("");
-    abActions._acts = cfg.actions || [];
+    abActions._acts = acts;
     abSlot.innerHTML = "";
     if(cfg.slot){
       if(typeof cfg.slot === "string") abSlot.innerHTML = cfg.slot;
@@ -4709,8 +5031,9 @@ const Router = (function(){
     view.className = "view";
 
     let screen;
+    const blocked = Perm.blockRoute(route.path);
     try {
-      screen = route.fn(route.params, route.query) || {};
+      screen = blocked ? Perm.blockedScreen(blocked) : (route.fn(route.params, route.query) || {});
     } catch(err){
       screen = {title:"Something went wrong", node:U.h('<div class="view-pad">'+UI.empty({icon:"alert",title:"Could not open this screen",message:String(err && err.message || err)})+'</div>')};
     }
@@ -4719,8 +5042,10 @@ const Router = (function(){
     if(screen.flush) view.classList.add("view-flush");
     else view.classList.add("view-pad");
     if(screen.node) view.appendChild(screen.node);
+    if(!blocked) Perm.banner(view, route.path);
     setAppbar(screen);
     syncTabs();
+    Perm.schedule();
 
     const mem = isBack ? (scrollMem.get(raw) || 0) : 0;
     view.scrollTop = mem;
@@ -11271,7 +11596,7 @@ const CatalogScreen = (function(){
         body:'<div class="field"><label>Name</label><input class="inp" data-n maxlength="60" value="'+U.esc(c.name)+'"'+(isNew ? ' data-autofocus' : '')+'></div>'+
           imageField("Image", c.image)+
           '<div class="field"><label>Position</label><input class="inp" data-o inputmode="numeric" value="'+(c.order || 0)+'"><span class="hint">Lower numbers show first.</span></div>',
-        footer:(isNew || !c.fromDoc ? '' : '<button class="btn btn-crit" data-del>Delete</button>')+'<button class="btn btn-pri" data-ok>Save</button>'
+        footer:(isNew || !c.fromDoc ? '' : '<button class="btn btn-crit" data-del data-perm="categories.delete">Delete</button>')+'<button class="btn btn-pri" data-ok data-perm="'+(isNew || !c.fromDoc ? 'categories.create' : 'categories.edit')+'">Save</button>'
       });
       bindImageField(h.el);
       U.qs("[data-ok]", h.el).onclick = () => {
@@ -11303,7 +11628,7 @@ const CatalogScreen = (function(){
             '<span class="hint">Tapping the card opens products in this collection or category.</span></div>'+
           imageField("Image", l.image)+
           '<div class="field"><label>Position</label><input class="inp" data-o inputmode="numeric" value="'+(l.order || 0)+'"></div>',
-        footer:(isNew ? '' : '<button class="btn btn-crit" data-del>Delete</button>')+'<button class="btn btn-pri" data-ok>Save</button>'
+        footer:(isNew ? '' : '<button class="btn btn-crit" data-del data-perm="collections.delete">Delete</button>')+'<button class="btn btn-pri" data-ok data-perm="'+(isNew ? 'collections.create' : 'collections.edit')+'">Save</button>'
       });
       bindImageField(h.el);
       U.qs("[data-ok]", h.el).onclick = () => {
@@ -11334,7 +11659,7 @@ const CatalogScreen = (function(){
     U.on(node, "click", "[data-savecat]", (e,t) => catSheet(DB.CATS.find(x => x.id === t.dataset.savecat)));
     U.on(node, "click", "[data-edit-lb]", (e,t) => lbSheet(DB.lookbooks.find(x => x.id === t.dataset.editLb)));
     U.on(node, "click", "[data-newcat]", () => catSheet(null));
-    U.on(node, "click", "[data-newlb],[data-empty-act]", () => lbSheet(null));
+    U.on(node, "click", "[data-newlb],[data-empty-act]", () => { if(Perm.allows("collections.create")) lbSheet(null); else Perm.deny("collections.create"); });
     U.on(node, "click", "[data-coll]", (e,t) => Router.go("/products?collection=" + encodeURIComponent(t.dataset.coll)));
     return {title:"Collections", eyebrow:"Catalogue", tab:"more", node,
       actions:[{icon:"plus", label:"New category", onClick:() => catSheet(null)}]};
@@ -12363,29 +12688,213 @@ const SystemScreen = (function(){
   }
   function changesBy(email){ return DB.audit.filter(a => String(a.who).toLowerCase() === String(email).toLowerCase()); }
 
+  let teamCache = null;
+  function tsOf(v){
+    if(!v) return 0;
+    if(typeof v === "number") return v < 1e12 ? v * 1000 : v;
+    if(typeof v === "string"){ const t = Date.parse(v); return isNaN(t) ? 0 : t; }
+    if(typeof v === "object"){ const s = v._seconds != null ? v._seconds : v.seconds; return s != null ? s * 1000 : 0; }
+    return 0;
+  }
+  function teamList(r){
+    const a = Array.isArray(r) ? r : Array.isArray(r && r.data) ? r.data : Array.isArray(r && r.staff) ? r.staff : [];
+    return a.filter(x => x && typeof x === "object").map(x => ({
+      id:String(x.id || x.uid || ""), email:String(x.email || "").trim().toLowerCase(), name:String(x.name || "").trim(),
+      permissions:Perm.norm(x.permissions), active:x.active !== false, createdBy:String(x.createdBy || ""), createdAt:tsOf(x.createdAt)
+    })).filter(x => x.id).sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+  }
+  function staffErr(e, what){
+    if(e && e.status === 403) return "You don't have permission to manage staff. Only the store owner can do this.";
+    if(e && e.status === 0) return "Could not reach the server. Check your connection and try again.";
+    return what + ": " + ((e && e.message) || "something went wrong");
+  }
+  function staffName(s){ return s.name || s.email.split("@")[0] || "Staff"; }
+
   function renderStaff(){
-    const list = DB.staff.slice().sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || (b.lastSeen || 0) - (a.lastSeen || 0));
-    const html =
-      '<div class="banner" style="margin-bottom:12px">'+U.ico("shield")+
-        '<span>Admin access comes from the <b>ADMIN_EMAILS</b> list on the API server. Every admin has full access. To add or remove someone, update that list and restart the API.</span></div>'+
-      (list.length ? '<div class="listcard">'+list.map(s => {
-        const n = changesBy(s.email).length;
-        return '<button class="row" data-st="'+U.esc(s.email)+'">'+UI.avatar(s.name)+
-          '<span class="row-main"><span class="row-t1">'+U.esc(s.name)+'</span>'+
-          '<span class="row-t2">'+U.esc(s.email)+'</span>'+
-          '<span style="display:flex;gap:4px;margin-top:5px">'+UI.badge("Admin","mute",true)+(s.me ? UI.badge("You","acc",true) : "")+'</span></span>'+
-          '<span class="row-end"><span><span class="row-val-sub">'+(s.lastSeen ? U.ago(s.lastSeen) : "No changes yet")+'</span>'+
-          '<span class="row-val-sub" style="display:block;margin-top:2px">'+U.n0(n)+' change'+(n === 1 ? "" : "s")+'</span></span>'+U.ico("chev","chev")+'</span></button>';
-      }).join("")+'</div>'
-        : UI.empty({icon:"users", title:"No admins listed", message:"Add email addresses to ADMIN_EMAILS on the API server."}))+
-      (list.length ? '<button class="btn btn-block" style="margin-top:14px" data-copy>'+U.ico("copy")+'<span>Copy admin email list</span></button>' : '')+
-      '<div class="sec"><div class="sec-hd"><h2>Recent changes</h2><a class="sec-link" data-go="/audit">View all</a></div>'+
-        (DB.audit.length ? '<div class="listcard">'+DB.audit.slice(0, 5).map(auditRow).join("")+'</div>'
-          : '<p class="t-sec">No changes recorded yet.</p>')+'</div>';
-    const r = pad(html, "Staff", "System");
-    U.on(r.node, "click", "[data-st]", (e,t) => staffSheet(DB.staff.find(s => s.email === t.dataset.st)));
-    U.on(r.node, "click", "[data-copy]", () => Files.copy(DB.staff.map(s => s.email).join(","), "Admin list copied"));
-    return r.screen;
+    if(!Perm.isOwner()) return Perm.blockedScreen("owner");
+    const node = U.h('<div class="view-pad"></div>');
+    let state = {loading:!teamCache, error:"", denied:false};
+    let alive = true;
+    const owners = DB.staff.slice().sort((a, b) => (b.me ? 1 : 0) - (a.me ? 1 : 0) || (b.lastSeen || 0) - (a.lastSeen || 0));
+
+    function ownerRow(s){
+      const n = changesBy(s.email).length;
+      return '<button class="row" data-own="'+U.esc(s.email)+'">'+UI.avatar(s.name)+
+        '<span class="row-main"><span class="row-t1">'+U.esc(s.name)+'</span>'+
+        '<span class="row-t2">'+U.esc(s.email)+'</span>'+
+        '<span class="stf-badges">'+UI.badge("Owner","acc",true)+(s.me ? UI.badge("You","ok",true) : "")+'</span></span>'+
+        '<span class="row-end"><span><span class="row-val-sub">'+(s.lastSeen ? U.ago(s.lastSeen) : "No changes yet")+'</span>'+
+        '<span class="row-val-sub" style="display:block;margin-top:2px">'+U.n0(n)+' change'+(n === 1 ? "" : "s")+'</span></span>'+U.ico("chev","chev")+'</span></button>';
+    }
+    function teamRow(s){
+      const n = Perm.count(s.permissions);
+      return '<button class="row'+(s.active ? '' : ' stf-off')+'" data-stf="'+U.esc(s.id)+'">'+UI.avatar(staffName(s))+
+        '<span class="row-main"><span class="row-t1">'+U.esc(staffName(s))+'</span>'+
+        '<span class="row-t2">'+U.esc(s.email)+'</span>'+
+        '<span class="stf-sum">'+U.esc(Perm.summary(s.permissions))+'</span>'+
+        '<span class="stf-badges">'+UI.badge(s.active ? "Active" : "Inactive", s.active ? "ok" : "mute", true)+
+          UI.badge(n ? n + " permission" + (n === 1 ? "" : "s") : "View only", n ? "acc" : "mute", true)+'</span></span>'+
+        '<span class="row-end">'+U.ico("chev","chev")+'</span></button>';
+    }
+    function teamHtml(){
+      if(state.denied) return UI.empty({icon:"lock", title:"You don't have permission", message:"Only the store owner can manage staff."});
+      if(state.loading && !teamCache) return '<div class="listcard" aria-busy="true">'+[0, 1, 2].map(() =>
+        '<div class="row stf-skel"><span class="skel stf-sk-a"></span><span class="row-main"><span class="skel stf-sk-1"></span><span class="skel stf-sk-2"></span></span></div>').join("")+'</div>';
+      if(state.error && !teamCache) return '<div class="banner banner-crit">'+U.ico("alert")+'<span>'+U.esc(state.error)+'</span></div>'+
+        '<button class="btn btn-block" style="margin-top:10px" data-stf-retry>'+U.ico("refresh")+'<span>Try again</span></button>';
+      const list = teamCache || [];
+      const warn = state.error ? '<div class="banner banner-warn" style="margin-bottom:10px">'+U.ico("alert")+'<span>'+U.esc(state.error)+'</span></div>' : '';
+      if(!list.length) return warn + UI.empty({icon:"users", title:"No staff yet", message:"Add a team member. They can see everything and change only what you allow.", action:"Add staff"});
+      return warn + '<div class="listcard">'+list.map(teamRow).join("")+'</div>';
+    }
+    function paint(){
+      const list = teamCache || [];
+      const on = list.filter(s => s.active).length;
+      node.innerHTML =
+        '<div class="banner" style="margin-bottom:12px">'+U.ico("shield")+
+          '<span>Staff can <b>see everything</b> in this panel. They can only add, change or delete what you allow below. Only owners can manage staff.</span></div>'+
+        '<div class="sec-hd"><h2>Team members</h2><button class="btn btn-sm" data-stf-add>'+U.ico("plus")+'<span>Add staff</span></button></div>'+
+        (list.length ? '<p class="t-sec" style="margin:-4px 2px 10px">'+U.n0(on)+' active'+(list.length > on ? ' · '+U.n0(list.length - on)+' inactive' : '')+'</p>' : '')+
+        teamHtml()+
+        '<div class="sec"><div class="sec-hd"><h2>Owners</h2></div>'+
+          '<p class="t-sec" style="margin:-4px 2px 10px">Full access. Owners come from the ADMIN_EMAILS list on the API server.</p>'+
+          (owners.length ? '<div class="listcard">'+owners.map(ownerRow).join("")+'</div>'
+            : UI.empty({icon:"users", title:"No owners listed", message:"Add email addresses to ADMIN_EMAILS on the API server."}))+'</div>'+
+        '<div class="sec"><div class="sec-hd"><h2>Recent changes</h2><a class="sec-link" data-go="/audit">View all</a></div>'+
+          (DB.audit.length ? '<div class="listcard">'+DB.audit.slice(0, 5).map(auditRow).join("")+'</div>'
+            : '<p class="t-sec">No changes recorded yet.</p>')+'</div>';
+    }
+    async function load(){
+      if(!teamCache && !state.loading){ state.loading = true; paint(); }
+      try{
+        const r = await Api.get("/api/admin/staff", {timeout:20000});
+        teamCache = teamList(r);
+        state = {loading:false, error:"", denied:false};
+      }catch(e){
+        state = {loading:false, error:e && e.status === 404 ? "Staff management isn't live on the server yet. Try again after the API update." : staffErr(e, "Could not load staff"), denied:!!(e && e.status === 403)};
+      }
+      if(alive) paint();
+    }
+    U.on(node, "click", "[data-go]", (e,t) => Router.go(t.dataset.go));
+    U.on(node, "click", "[data-stf]", (e,t) => { const s = (teamCache || []).find(x => x.id === t.dataset.stf); if(s) staffForm(s, load); });
+    U.on(node, "click", "[data-stf-add],[data-empty-act]", () => staffForm(null, load));
+    U.on(node, "click", "[data-stf-retry]", () => load());
+    U.on(node, "click", "[data-own]", (e,t) => staffSheet(DB.staff.find(s => s.email === t.dataset.own)));
+    paint();
+    return {
+      title:"Staff", eyebrow:"System", tab:"more", node,
+      actions:[{icon:"plus", label:"Add staff", onClick:() => staffForm(null, load)}],
+      onMount(){ load(); },
+      onUnmount(){ alive = false; }
+    };
+  }
+
+  function staffForm(s, after){
+    if(!Perm.isOwner()){ Perm.deny("owner"); return; }
+    const isNew = !s;
+    const perms = Perm.norm(s ? s.permissions : null);
+    let active = s ? s.active : true;
+    let busy = false;
+    const total = Perm.AREAS.reduce((n, a) => n + a.acts.length, 0);
+    const h = UI.sheet({
+      title:isNew ? "Add staff" : "Edit staff",
+      body:
+        (isNew ? '' : '<div class="stf-who">'+UI.avatar(staffName(s))+'<span><b>'+U.esc(staffName(s))+'</b><small>'+U.esc(s.email)+
+          (s.createdAt ? ' · added '+U.esc(day(s.createdAt)) : '')+(s.createdBy ? ' by '+U.esc(s.createdBy) : '')+'</small></span></div>')+
+        '<div class="field"><label>Name</label><input class="inp" data-sf-name maxlength="80" autocomplete="off" value="'+U.esc(s ? s.name : "")+'"'+(isNew ? ' data-autofocus' : '')+' placeholder="Full name"></div>'+
+        (isNew ?
+          '<div class="field"><label>Email</label><input class="inp" type="email" data-sf-email maxlength="160" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@example.com"><span class="hint">They sign in to this panel with this email.</span></div>'+
+          '<div class="field"><label>Password</label><div class="stf-pw"><input class="inp" type="password" data-sf-pass maxlength="128" autocomplete="new-password" placeholder="At least 8 characters">'+
+            '<button type="button" class="btn" data-sf-eye aria-label="Show password" aria-pressed="false">'+U.ico("eye")+'</button></div>'+
+            '<span class="hint">Share it with them privately. The panel never saves or shows it.</span></div>'
+          : '<div class="listcard" style="margin-bottom:16px"><div class="switchrow"><span class="switchrow-main"><b>Active</b><small>Inactive staff can’t sign in to the panel</small></span>'+UI.sw("sf-active", active)+'</div></div>')+
+        '<div class="stf-ph"><span><b>Permissions</b><small>Staff can always view everything. Turn on only what they may change.</small></span><em data-sf-count></em></div>'+
+        '<div class="btn-row stf-quick"><button type="button" class="btn btn-sm" data-sf-all>Allow all</button><button type="button" class="btn btn-sm" data-sf-none>View only</button></div>'+
+        '<div class="listcard" data-sf-grid></div>'+
+        '<p class="stf-own">'+U.ico("lock")+'<span>Adding staff and changing permissions is always owner only.</span></p>',
+      footer:(isNew ? '' : '<button class="btn btn-crit" data-sf-del>Remove</button>')+
+        '<button class="btn btn-pri'+(isNew ? ' btn-block' : '')+'" data-sf-save>'+(isNew ? "Add staff" : "Save changes")+'</button>',
+      onClose(){ const pw = U.qs("[data-sf-pass]", h.el); if(pw) pw.value = ""; }
+    });
+    const grid = U.qs("[data-sf-grid]", h.el);
+    const countEl = U.qs("[data-sf-count]", h.el);
+    function paintGrid(){
+      grid.innerHTML = Perm.AREAS.map(a =>
+        '<div class="stf-area"><div class="stf-area-hd"><b>'+U.esc(a.label)+'</b><small>'+U.esc(Perm.HINT[a.k] || "")+'</small></div>'+
+        '<div class="stf-acts">'+a.acts.map(x => {
+          const on = !!perms[a.k][x];
+          return '<button type="button" class="stf-act" role="checkbox" aria-checked="'+on+'" data-pa="'+a.k+'" data-px="'+x+'">'+
+            '<span class="cbox" aria-hidden="true" aria-checked="'+on+'">'+U.ico("check")+'</span><span>'+U.esc(Perm.ACT[x])+'</span></button>';
+        }).join("")+'</div></div>').join("");
+      const n = Perm.count(perms);
+      countEl.textContent = n ? n + " of " + total + " on" : "View only";
+    }
+    paintGrid();
+    U.on(grid, "click", "[data-pa]", (e,t) => {
+      const a = t.dataset.pa, x = t.dataset.px;
+      perms[a][x] = !perms[a][x];
+      paintGrid();
+    });
+    U.qs("[data-sf-all]", h.el).onclick = () => { Perm.AREAS.forEach(a => a.acts.forEach(x => { perms[a.k][x] = true; })); paintGrid(); };
+    U.qs("[data-sf-none]", h.el).onclick = () => { Perm.AREAS.forEach(a => a.acts.forEach(x => { perms[a.k][x] = false; })); paintGrid(); };
+    UI.bindSwitches(h.el, (k, on) => { if(k === "sf-active") active = on; });
+    const eye = U.qs("[data-sf-eye]", h.el);
+    if(eye) eye.onclick = () => {
+      const pw = U.qs("[data-sf-pass]", h.el);
+      const show = pw.type === "password";
+      pw.type = show ? "text" : "password";
+      eye.setAttribute("aria-pressed", show ? "true" : "false");
+      eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    };
+    const saveBtn = U.qs("[data-sf-save]", h.el);
+    function setBusy(b){
+      busy = b;
+      saveBtn.disabled = b;
+      saveBtn.textContent = b ? (isNew ? "Adding…" : "Saving…") : (isNew ? "Add staff" : "Save changes");
+    }
+    saveBtn.onclick = async () => {
+      if(busy) return;
+      const name = U.qs("[data-sf-name]", h.el).value.trim();
+      if(name.length < 2){ UI.toast("Enter their name", {kind:"crit"}); return; }
+      const body = {name, permissions:Perm.norm(perms)};
+      const pw = U.qs("[data-sf-pass]", h.el);
+      if(isNew){
+        const email = U.qs("[data-sf-email]", h.el).value.trim().toLowerCase();
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ UI.toast("Enter a valid email address", {kind:"crit"}); return; }
+        if(DB.staff.some(o => o.email === email)){ UI.toast("This email is already an owner", {kind:"crit"}); return; }
+        if((teamCache || []).some(o => o.email === email)){ UI.toast("This email is already on your team", {kind:"crit"}); return; }
+        if(pw.value.length < 8){ UI.toast("The password needs at least 8 characters", {kind:"crit"}); return; }
+        body.email = email;
+        body.password = pw.value;
+      } else body.active = active;
+      setBusy(true);
+      try{
+        if(isNew) await Api.post("/api/admin/staff", body);
+        else await Api.patch("/api/admin/staff/" + encodeURIComponent(s.id), body);
+        delete body.password;
+        if(pw) pw.value = "";
+        h.close();
+        UI.toast(isNew ? name + " added to your team" : "Changes saved", {kind:"ok"});
+        after();
+      }catch(e){
+        delete body.password;
+        setBusy(false);
+        UI.toast(staffErr(e, isNew ? "Could not add staff" : "Could not save"), {kind:"crit", duration:5200});
+      }
+    };
+    const del = U.qs("[data-sf-del]", h.el);
+    if(del) del.onclick = async () => {
+      h.close();
+      const ok = await UI.confirm({title:"Remove " + staffName(s) + "?", message:"They will lose access to the admin panel right away.", danger:true, confirmLabel:"Remove"});
+      if(!ok) return;
+      try{
+        await Api.del("/api/admin/staff/" + encodeURIComponent(s.id));
+        UI.toast(staffName(s) + " removed", {kind:"ok"});
+        after();
+      }catch(e){
+        UI.toast(staffErr(e, "Could not remove"), {kind:"crit", duration:5200});
+      }
+    };
   }
 
   function staffSheet(s){
@@ -12393,9 +12902,9 @@ const SystemScreen = (function(){
     const acts = changesBy(s.email);
     UI.sheet({
       title:s.name,
-      body:'<div class="od-badges" style="margin-bottom:14px">'+UI.badge("Admin","acc",true)+(s.me ? UI.badge("You","ok",true) : "")+'</div>'+
+      body:'<div class="od-badges" style="margin-bottom:14px">'+UI.badge("Owner","acc",true)+(s.me ? UI.badge("You","ok",true) : "")+'</div>'+
         '<div class="card"><div class="card-pad">'+
-          kv("Email", U.esc(s.email))+kv("Access", "Full admin")+
+          kv("Email", U.esc(s.email))+kv("Access", "Full access")+
           kv("Last change", s.lastSeen ? U.ago(s.lastSeen) : "—")+kv("Changes recorded", U.n0(acts.length))+
         '</div></div>'+
         (acts.length ? '<div class="up" style="margin:16px 0 8px">Latest changes</div><div class="listcard">'+acts.slice(0, 6).map(auditRow).join("")+'</div>' : ''),
@@ -13540,12 +14049,12 @@ function openCreateMenu(){
   UI.actionSheet({
     title:"Create",
     items:[
-      {label:"Product", icon:"hanger", onClick:() => Router.go("/products/new")},
-      {label:"Draft order", icon:"fileText", onClick:() => Router.go("/drafts")},
-      {label:"Customer", icon:"user", onClick:() => Router.go("/customers")},
-      {label:"Banner", icon:"image", onClick:() => Router.go("/content")},
-      {label:"Discount", icon:"percent", onClick:() => CatalogScreen.newDiscount()},
-      {label:"Campaign", icon:"megaphone", onClick:() => Router.go("/marketing")},
+      {label:"Product", icon:"hanger", perm:"products.create", onClick:() => Router.go("/products/new")},
+      {label:"Draft order", icon:"fileText", perm:"orders.edit", onClick:() => Router.go("/drafts")},
+      {label:"Customer", icon:"user", perm:"owner", onClick:() => Router.go("/customers")},
+      {label:"Banner", icon:"image", perm:"banners.create", onClick:() => Router.go("/content")},
+      {label:"Discount", icon:"percent", perm:"promos.create", onClick:() => CatalogScreen.newDiscount()},
+      {label:"Campaign", icon:"megaphone", perm:"messages.send", onClick:() => Router.go("/marketing")},
       {label:"Scan barcode", icon:"scan", onClick:() => Nav.scanSheet()}
     ]
   });
@@ -13715,7 +14224,9 @@ const Api = (function(){
   return {
     BASE,
     get:(p, o) => req("GET", p, null, o),
-    post:(p, b, o) => req("POST", p, b || {}, o)
+    post:(p, b, o) => req("POST", p, b || {}, o),
+    patch:(p, b, o) => req("PATCH", p, b || {}, o),
+    del:(p, o) => req("DELETE", p, null, o)
   };
 })();
 
@@ -13741,7 +14252,7 @@ const Auth = (function(){
   async function check(){
     try{
       const r = await Api.get("/api/admin/me");
-      if(r && r.admin){ me = r; return {ok:true, me:r}; }
+      if(r && r.admin){ me = r; Perm.set(r); return {ok:true, me:r}; }
       return {ok:false, status:403};
     }catch(e){ return {ok:false, status:e.status, message:e.message}; }
   }
@@ -13967,6 +14478,17 @@ const Sync = (function(){
     if(busy){ schedule(400); return; }
     if(!Live.ready) return;
     const ops = queue.splice(0).concat(collect());
+    if(!Perm.isOwner() && ops.length){
+      let denied = "";
+      for(let i = ops.length - 1; i >= 0; i--){
+        const n = Perm.opNeed(ops[i]);
+        if(!Perm.allows(n)){ denied = n; ops.splice(i, 1); }
+      }
+      if(denied){
+        Perm.deny(denied);
+        Live.reload({quiet:true, force:true});
+      }
+    }
     if(!ops.length) return;
     busy = true;
     showPill("saving", "Saving…");
@@ -13978,6 +14500,14 @@ const Sync = (function(){
       res = await Api.post("/api/admin/sync", {ops:sent.map(o => ({ref:o.ref, t:o.t, op:o.op, id:o.id, col:o.col, data:o.data, label:o.label}))});
     }catch(e){
       busy = false;
+      if(e.status === 403 && !Perm.isOwner()){
+        lastError = "denied";
+        showPill("error", "Not saved");
+        Perm.deny(sent.length === 1 ? Perm.opNeed(sent[0]) : "");
+        Live.reload({quiet:true, force:true});
+        if(queue.length) schedule(150);
+        return;
+      }
       if(e.status === 401 || e.status === 403){
         sent.forEach(o => queue.push(o));
         showPill("error", "Signed out — sign in to save");
@@ -14011,7 +14541,8 @@ const Sync = (function(){
     if(failed.length){
       lastError = failed[0].error;
       const f = failed[0];
-      UI.toast("Could not save " + (f.op.label || f.op.t) + ": " + f.error, {kind:"crit", duration:5200});
+      if(Perm.isDenied(f.error)) Perm.deny(Perm.isOwner() ? "" : Perm.opNeed(f.op));
+      else UI.toast("Could not save " + (f.op.label || f.op.t) + ": " + f.error, {kind:"crit", duration:5200});
       showPill("error", failed.length + " change" + (failed.length > 1 ? "s" : "") + " not saved");
       Live.reload({quiet:true, force:true});
     } else {
@@ -14128,7 +14659,8 @@ const Live = (function(){
         if(DB.settings.sound) chime();
       }
     }catch(e){
-      if(e && (e.status === 401 || e.status === 403)) await reauth();
+      if(e && (e.status === 401 || (e.status === 403 && Perm.isOwner()))) await reauth();
+      else if(e && e.status === 403){ if(!o.quiet) Perm.deny(""); }
       else if(!o.quiet) UI.toast("Could not refresh: " + (e.message || "network error"), {kind:"crit"});
     }finally{ loading = false; }
   }
@@ -14178,8 +14710,8 @@ const Live = (function(){
         poll();
         onReady();
       }catch(e){
-        if(e && (e.status === 401 || e.status === 403)){ await Auth.ensure(); return attempt(); }
-        Auth.fail(e && e.message, attempt);
+        if(e && (e.status === 401 || (e.status === 403 && Perm.isOwner()))){ await Auth.ensure(); return attempt(); }
+        Auth.fail(e && e.status === 403 ? "Your staff account can't open the store data right now. Ask the store owner to check your access." : e && e.message, attempt);
       }
     };
     await attempt();
@@ -14192,10 +14724,12 @@ const Mail = (function(){
   async function send(to, subject, message, heading){
     const list = (Array.isArray(to) ? to : [to]).map(x => String(x || "").trim()).filter(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
     if(!list.length){ UI.toast("No valid email address", {kind:"crit"}); return false; }
+    if(!Perm.allows("messages.send")){ Perm.deny("messages.send"); return false; }
     try{
       const r = await Api.post("/api/admin/email", {to:list, subject, message, heading:heading || subject});
       return r || true;
     }catch(e){
+      if(e.status === 403){ Perm.deny(Perm.isOwner() ? "" : "messages.send"); return false; }
       UI.toast(e.status === 503 ? "Email is not set up on the server yet" : ("Email not sent: " + (e.message || "error")), {kind:"crit", duration:5000});
       return false;
     }

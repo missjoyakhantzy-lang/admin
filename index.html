@@ -803,7 +803,8 @@ select.inp{appearance:none;background-image:none;padding-right:38px}
 .inp-pre .inp{border:none;box-shadow:none;background:transparent;padding-left:4px}
 .inp-pre .inp:focus{box-shadow:none}
 .field-row{display:flex;gap:var(--s3)}
-.field-row > .field{flex:1;margin-top:0}
+.field-row > .field{flex:1;margin-top:0;min-width:0}
+.field-row input[type="date"].inp{min-width:0;padding-left:10px;padding-right:8px}
 
 .switchrow{
   display:flex;align-items:center;gap:var(--s4);
@@ -2533,7 +2534,7 @@ const DB = (function(){
   const taxRates = [], markets = [], subscribers = [], support = [], users = [], businesses = [], homeSlides = [];
   const homePopup = {}, offerCard = {};
   const HOME_POPUP_DEFAULT = {enabled:false, slides:[], frequency:"session", delay:2, cta:"Shop now", start:0, end:0};
-  const OFFER_CARD_DEFAULT = {enabled:false, code:"", title:"", subtitle:"", link:""};
+  const OFFER_CARD_DEFAULT = {enabled:false, image:"", link:"", alt:""};
   const analytics = {}, kpi = {}, settings = {}, customerNotes = {}, rum = {data:null, error:""};
   const meta = {me:"", loadedAt:0, failed:[], config:{}};
   const variantIndex = new Map();
@@ -3576,7 +3577,8 @@ const DB = (function(){
     Object.assign(homePopup, clone(HOME_POPUP_DEFAULT), cfg.homePopup && typeof cfg.homePopup === "object" && !Array.isArray(cfg.homePopup) ? clone(cfg.homePopup) : {});
     homePopup.slides = arr(homePopup.slides).filter(x => x && typeof x === "object" && x.image).map((x, i) => Object.assign({id:"hp_" + i, image:"", link:"", alt:"", hidden:false}, x));
     reset(offerCard);
-    Object.assign(offerCard, clone(OFFER_CARD_DEFAULT), cfg.offerCard && typeof cfg.offerCard === "object" && !Array.isArray(cfg.offerCard) ? clone(cfg.offerCard) : {});
+    const ocIn = cfg.offerCard && typeof cfg.offerCard === "object" && !Array.isArray(cfg.offerCard) ? cfg.offerCard : {};
+    Object.assign(offerCard, clone(OFFER_CARD_DEFAULT), {enabled:ocIn.enabled === true, image:typeof ocIn.image === "string" ? ocIn.image : "", link:typeof ocIn.link === "string" ? ocIn.link : "", alt:typeof ocIn.alt === "string" ? ocIn.alt : ""});
     fill(shippingZones, arr(cfg.shippingZones).length ? clone(cfg.shippingZones) : []);
     fill(taxRates, arr(cfg.taxRates).length ? clone(cfg.taxRates) : [
       {region:"India — GST 5%", rate:5, applies:"Apparel up to ₹2,500 per piece", inclusive:true},
@@ -12323,7 +12325,7 @@ const CatalogScreen = (function(){
           '<button class="row" data-go="/reviews"><span class="row-ico">'+U.ico("star")+'</span><span class="row-main"><span class="row-t1">Reviews</span><span class="row-t2">'+DB.reviews.filter(r => r.status === "published").length+' live</span></span>'+U.ico("chev","chev")+'</button>'+
           '<button class="row" data-go="/size-charts"><span class="row-ico">'+U.ico("ruler")+'</span><span class="row-main"><span class="row-t1">Size guide</span><span class="row-t2">'+DB.sizeCharts.length+' charts</span></span>'+U.ico("chev","chev")+'</button>'+
           '<button class="row" data-go="/home-slider"><span class="row-ico">'+U.ico("sparkle")+'</span><span class="row-main"><span class="row-t1">New &amp; upcoming slider</span><span class="row-t2">'+(DB.homeSlides.length ? DB.homeSlides.filter(s => !s.hidden).length+' live' : 'Showing new arrivals automatically')+'</span></span>'+U.ico("chev","chev")+'</button>'+
-          '<button class="row" data-go="/home-popup"><span class="row-ico">'+U.ico("megaphone")+'</span><span class="row-main"><span class="row-t1">Popup &amp; offer card</span><span class="row-t2">'+(DB.homePopup.enabled ? 'Popup on' : 'Popup off')+' · '+(DB.offerCard.enabled ? 'offer card on' : 'offer card off')+'</span></span>'+U.ico("chev","chev")+'</button>'+
+          '<button class="row" data-go="/home-popup"><span class="row-ico">'+U.ico("megaphone")+'</span><span class="row-main"><span class="row-t1">Popup &amp; photo card</span><span class="row-t2">'+(DB.homePopup.enabled ? 'Popup on' : 'Popup off')+' · '+(DB.offerCard.enabled ? 'photo card on' : 'photo card off')+'</span></span>'+U.ico("chev","chev")+'</button>'+
         '</div></div>';
     }
     function sheet(b){
@@ -12519,8 +12521,6 @@ const CatalogScreen = (function(){
     const FREQ = [["session","Once per visit"],["day","Once a day"],["always","Every time the home page opens"],["once","Only once per shopper"]];
     const DELAYS = [[0,"Right away"],[1,"After 1 second"],[2,"After 2 seconds"],[3,"After 3 seconds"],[5,"After 5 seconds"],[8,"After 8 seconds"]];
     const live = () => hp.slides.filter(s => s && !s.hidden && s.image);
-    const promoOf = code => DB.discounts.find(d => d.code === code);
-    const promoLine = d => U.money(d.value) + " off" + (d.min ? " · orders over " + U.money(d.min) : " · any order") + (d.end ? " · ends " + U.dateShort(d.end) : "") + (d.isPrivate ? " · private" : "");
     const storePath = v => {
       const s = String(v || "").trim();
       const m = s.match(/^https:\/\/(www\.)?airvane\.space(\/[^\s"'<>]*)?$/i);
@@ -12537,15 +12537,11 @@ const CatalogScreen = (function(){
     }
     function ocState(){
       if(!oc.enabled) return ["Off", "mute"];
-      if(!oc.code) return ["Choose a code", "warn"];
-      const d = promoOf(oc.code);
-      if(!d) return ["Code not found", "crit"];
-      if(DB.promoStatus(d) !== "active") return [DB.promoStatus(d) === "scheduled" ? "Code not started" : "Code is off", "warn"];
+      if(!oc.image) return ["Add a photo", "warn"];
       return ["Live", "ok"];
     }
     function paint(){
       const hs = hpState(), os = ocState();
-      const codes = DB.discounts.filter(d => DB.promoStatus(d) === "active" || d.code === oc.code);
       const tiles = hp.slides.map((s, i) =>
         '<button type="button" class="hp-tile'+(s.hidden ? ' is-off' : '')+'" data-hp-edit="'+U.esc(s.id)+'" aria-label="Edit photo '+(i + 1)+'" style="background:'+DB.coverOf(s.image)+'">'+
           '<span class="hp-n">'+(i + 1)+'</span>'+(s.hidden ? '<span class="hp-off">Hidden</span>' : '')+(s.link ? '<span class="hp-ln">'+U.ico("link")+'</span>' : '')+'</button>').join("")+
@@ -12569,18 +12565,12 @@ const CatalogScreen = (function(){
           '<span class="hint" style="display:block;margin-top:6px">Leave the dates empty to keep it running until you turn it off.</span>'+
         '</div></div>'+
         '<div class="btn-row" style="margin-top:12px"><button class="btn" data-hp-preview'+(live().length ? '' : ' disabled')+'>'+U.ico("eye")+'<span>Preview popup</span></button></div>'+
-        '<div class="sec"><div class="sec-hd"><h2>Offer card</h2>'+UI.badge(os[0], os[1])+'</div>'+
-          '<div class="listcard"><div class="switchrow"><span class="switchrow-main"><b>Show the offer card</b><small>A promo code card at the bottom of the home, categories, search and community pages. It shows only when it is on here.</small></span>'+UI.sw("oc:on", !!oc.enabled)+'</div></div>'+
-          '<div class="card" style="margin-top:12px"><div class="card-pad">'+
-            '<div class="field" style="margin-top:0"><label>Promo code</label><div class="sel-wrap"><select class="inp" data-oc-f="code"><option value="">Choose a code</option>'+
-              codes.map(d => '<option value="'+U.esc(d.code)+'"'+(d.code === oc.code ? ' selected' : '')+'>'+U.esc(d.code + " — " + promoLine(d))+'</option>').join("")+'</select></div>'+
-              (codes.length ? '<span class="hint">The amount, minimum order and end date come from the code itself.</span>' : '<span class="hint">No active codes yet. Create one in Discounts first.</span>')+'</div>'+
-            '<div class="field"><label>Title (optional)</label><input class="inp" data-oc-f="title" maxlength="70" value="'+U.esc(oc.title || "")+'" placeholder="Flat ₹200 off your order"></div>'+
-            '<div class="field"><label>Short line (optional)</label><input class="inp" data-oc-f="subtitle" maxlength="120" value="'+U.esc(oc.subtitle || "")+'" placeholder="On orders above ₹1,000"></div>'+
-            '<div class="field"><label>Button link (optional)</label><input class="inp" data-oc-f="link" maxlength="300" autocapitalize="off" value="'+U.esc(oc.link || "")+'" placeholder="/categories?sort=discount">'+
-              '<span class="hint">Starts with /. Leave empty to open the sale page.</span></div>'+
-          '</div></div>'+
-          (codes.length ? '' : '<div class="btn-row" style="margin-top:12px"><button class="btn" data-go="/discounts">'+U.ico("percent")+'<span>Open Discounts</span></button></div>')+
+        '<div class="sec"><div class="sec-hd"><h2>Photo card</h2>'+UI.badge(os[0], os[1])+'</div>'+
+          '<div class="listcard"><div class="switchrow"><span class="switchrow-main"><b>Show the photo card</b><small>A small square photo in the bottom corner of the home, categories, search and community pages. It appears 4 seconds after the page opens.</small></span>'+UI.sw("oc:on", !!oc.enabled)+'</div></div>'+
+          '<div class="hp-grid" style="margin-top:12px">'+(oc.image
+            ? '<button type="button" class="hp-tile" data-oc-edit aria-label="Edit photo card" style="background:'+DB.coverOf(oc.image)+'">'+(oc.link ? '<span class="hp-ln">'+U.ico("link")+'</span>' : '')+'</button>'
+            : '<button type="button" class="hp-tile hp-add" data-oc-edit>'+U.ico("plus")+'<span>Add photo</span></button>')+'</div>'+
+          '<p class="t-cap" style="margin:8px 2px 0">One square photo (1:1), 1500 × 1500 px or 2000 × 2000 px. Tap it to change the photo, add a link or remove it.</p>'+
         '</div>';
     }
 
@@ -12603,31 +12593,22 @@ const CatalogScreen = (function(){
       return "";
     }
 
-    function sheet(s){
-      const isNew = !s;
-      const w = isNew ? {id:"hp_" + Date.now().toString(36), image:"", link:"", alt:"", hidden:false} : JSON.parse(JSON.stringify(s));
-      const idx = isNew ? -1 : hp.slides.indexOf(s);
-      let checked = w.image;
-      const h = UI.sheet({
-        title:isNew ? "Add popup photo" : "Edit popup photo",
-        body:
-          '<div class="hp-pick" data-hp-prev style="background:'+DB.coverOf(w.image)+'">'+(w.image ? '' : '<span>'+U.ico("image")+'<b>Square photo</b><small>1500 × 1500 or 2000 × 2000 px</small></span>')+'</div>'+
-          '<div class="field"><label>Photo</label><div style="display:flex;gap:8px">'+
-            '<input class="inp" data-hp-img inputmode="url" autocapitalize="off" placeholder="https://" value="'+U.esc(w.image)+'">'+
-            '<label class="btn" style="flex:none;cursor:pointer">'+U.ico("upload")+'<span>Upload</span><input type="file" accept="image/jpeg,image/png,image/webp" data-hp-file hidden></label></div>'+
-            '<span class="hint" data-hp-hint>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px.</span></div>'+
-          '<div class="field"><label>Link when tapped (optional)</label><input class="inp" data-hp-link maxlength="300" autocapitalize="off" value="'+U.esc(w.link)+'" placeholder="/categories?category=Sarees"></div>'+
-          '<div class="field"><label>Describe the photo (optional)</label><input class="inp" data-hp-alt maxlength="120" value="'+U.esc(w.alt)+'" placeholder="Festive sale, up to 40% off"><span class="hint">Read out by screen readers.</span></div>'+
-          '<div class="listcard" style="margin-top:14px"><div class="switchrow"><span class="switchrow-main"><b>Show this photo</b><small>Turn off to hide it without deleting it</small></span>'+UI.sw("hp:show", !w.hidden)+'</div></div>'+
-          (idx > 0 ? '<button type="button" class="btn" data-hp-first style="margin-top:12px;width:100%">'+U.ico("up")+'<span>Show this photo first</span></button>' : ''),
-        footer:(isNew ? '' : '<button class="btn btn-crit" data-del>Delete</button>')+'<button class="btn btn-pri" data-ok>'+(isNew ? "Add photo" : "Save")+'</button>'
-      });
-      UI.bindSwitches(h.el);
-      const inp = U.qs("[data-hp-img]", h.el), prev = U.qs("[data-hp-prev]", h.el), hint = U.qs("[data-hp-hint]", h.el);
+    const EMPTY_PICK = '<span>'+U.ico("image")+'<b>Square photo</b><small>1500 × 1500 or 2000 × 2000 px</small></span>';
+    const pickBody = (w, ph) =>
+      '<div class="hp-pick" data-hp-prev style="background:'+DB.coverOf(w.image)+'">'+(w.image ? '' : EMPTY_PICK)+'</div>'+
+      '<div class="field"><label>Photo</label><div style="display:flex;gap:8px">'+
+        '<input class="inp" data-hp-img inputmode="url" autocapitalize="off" placeholder="https://" value="'+U.esc(w.image)+'">'+
+        '<label class="btn" style="flex:none;cursor:pointer">'+U.ico("upload")+'<span>Upload</span><input type="file" accept="image/jpeg,image/png,image/webp" data-hp-file hidden></label></div>'+
+        '<span class="hint" data-hp-hint>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px.</span></div>'+
+      '<div class="field"><label>Link when tapped (optional)</label><input class="inp" data-hp-link maxlength="300" autocapitalize="off" value="'+U.esc(w.link)+'" placeholder="'+ph+'"></div>'+
+      '<div class="field"><label>Describe the photo (optional)</label><input class="inp" data-hp-alt maxlength="120" value="'+U.esc(w.alt)+'" placeholder="Festive sale, up to 40% off"><span class="hint">Read out by screen readers.</span></div>';
+    function bindPick(el, start){
+      let checked = start;
+      const inp = U.qs("[data-hp-img]", el), prev = U.qs("[data-hp-prev]", el), hint = U.qs("[data-hp-hint]", el);
       const say = (t, bad) => { hint.textContent = t; hint.classList.toggle("hp-bad", !!bad); };
-      const show = () => { const v = inp.value.trim(); prev.style.background = DB.coverOf(v); prev.innerHTML = v ? '' : '<span>'+U.ico("image")+'<b>Square photo</b><small>1500 × 1500 or 2000 × 2000 px</small></span>'; };
+      const show = () => { const v = inp.value.trim(); prev.style.background = DB.coverOf(v); prev.innerHTML = v ? '' : EMPTY_PICK; };
       inp.addEventListener("input", show);
-      U.qs("[data-hp-file]", h.el).addEventListener("change", async e => {
+      U.qs("[data-hp-file]", el).addEventListener("change", async e => {
         const file = e.target.files && e.target.files[0];
         e.target.value = "";
         if(!file) return;
@@ -12642,18 +12623,39 @@ const CatalogScreen = (function(){
         inp.value = url; checked = url; show();
         say("Uploaded · square photo ready");
       });
-      U.qs("[data-ok]", h.el).onclick = async () => {
+      return async () => {
         const img = inp.value.trim();
-        if(!/^https:\/\/[^\s"'<>]+$/i.test(img)){ UI.toast("Add a photo (upload it or paste an https link)", {kind:"crit"}); return; }
+        if(!/^https:\/\/[^\s"'<>]+$/i.test(img)){ UI.toast("Add a photo (upload it or paste an https link)", {kind:"crit"}); return null; }
         if(img !== checked){
           say("Checking photo size…");
           const bad = sizeProblem(await measure(img));
-          if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return; }
+          if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return null; }
           checked = img;
         }
-        const link = storePath(U.qs("[data-hp-link]", h.el).value);
-        if(link === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); return; }
-        w.image = img; w.link = link; w.alt = U.qs("[data-hp-alt]", h.el).value.trim();
+        const link = storePath(U.qs("[data-hp-link]", el).value);
+        if(link === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); return null; }
+        return {image:img, link, alt:U.qs("[data-hp-alt]", el).value.trim()};
+      };
+    }
+
+    function sheet(s){
+      const isNew = !s;
+      const w = isNew ? {id:"hp_" + Date.now().toString(36), image:"", link:"", alt:"", hidden:false} : JSON.parse(JSON.stringify(s));
+      const idx = isNew ? -1 : hp.slides.indexOf(s);
+      const h = UI.sheet({
+        title:isNew ? "Add popup photo" : "Edit popup photo",
+        body:
+          pickBody(w, "/categories?category=Sarees")+
+          '<div class="listcard" style="margin-top:14px"><div class="switchrow"><span class="switchrow-main"><b>Show this photo</b><small>Turn off to hide it without deleting it</small></span>'+UI.sw("hp:show", !w.hidden)+'</div></div>'+
+          (idx > 0 ? '<button type="button" class="btn" data-hp-first style="margin-top:12px;width:100%">'+U.ico("up")+'<span>Show this photo first</span></button>' : ''),
+        footer:(isNew ? '' : '<button class="btn btn-crit" data-del>Delete</button>')+'<button class="btn btn-pri" data-ok>'+(isNew ? "Add photo" : "Save")+'</button>'
+      });
+      UI.bindSwitches(h.el);
+      const read = bindPick(h.el, w.image);
+      U.qs("[data-ok]", h.el).onclick = async () => {
+        const got = await read();
+        if(!got) return;
+        Object.assign(w, got);
         const sw = U.qs('.sw[data-k="hp:show"]', h.el);
         w.hidden = !!sw && sw.getAttribute("aria-checked") !== "true";
         if(isNew){
@@ -12671,6 +12673,30 @@ const CatalogScreen = (function(){
         if(!(await UI.confirm({title:"Remove this photo?", message:"It will no longer show in the popup.", danger:true, confirmLabel:"Remove"}))) return;
         const i = hp.slides.indexOf(s); if(i >= 0) hp.slides.splice(i, 1);
         paint(); UI.toast("Photo removed");
+      };
+    }
+
+    function cardSheet(){
+      const had = !!oc.image;
+      const h = UI.sheet({
+        title:had ? "Edit photo card" : "Add photo card",
+        body:pickBody({image:oc.image || "", link:oc.link || "", alt:oc.alt || ""}, "/categories?sort=discount"),
+        footer:(had ? '<button class="btn btn-crit" data-del>Remove</button>' : '')+'<button class="btn btn-pri" data-ok>'+(had ? "Save" : "Add photo")+'</button>'
+      });
+      const read = bindPick(h.el, oc.image || "");
+      U.qs("[data-ok]", h.el).onclick = async () => {
+        const got = await read();
+        if(!got) return;
+        Object.assign(oc, got);
+        h.close(); paint();
+        UI.toast(oc.enabled ? "Photo card saved" : "Photo saved. Turn on Show the photo card to make it live", {kind:"ok"});
+      };
+      const del = U.qs("[data-del]", h.el);
+      if(del) del.onclick = async () => {
+        h.close();
+        if(!(await UI.confirm({title:"Remove the photo card?", message:"Shoppers will no longer see it.", danger:true, confirmLabel:"Remove"}))) return;
+        oc.image = ""; oc.link = ""; oc.alt = "";
+        paint(); UI.toast("Photo card removed");
       };
     }
 
@@ -12707,7 +12733,7 @@ const CatalogScreen = (function(){
       }
       if(k === "oc:on"){
         oc.enabled = on;
-        UI.toast(on ? (oc.code ? "Offer card is live" : "Offer card is on. Choose a promo code") : "Offer card turned off", {kind:on ? "ok" : undefined});
+        UI.toast(on ? (oc.image ? "Photo card is live" : "Photo card is on. Add a photo to show it") : "Photo card turned off", {kind:on ? "ok" : undefined});
       }
       paint();
     });
@@ -12723,15 +12749,7 @@ const CatalogScreen = (function(){
       }
       paint();
     });
-    U.on(node, "change", "[data-oc-f]", (e,t) => {
-      const k = t.dataset.ocF, v = t.value.trim();
-      if(k === "link"){
-        const p = storePath(v);
-        if(p === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); paint(); return; }
-        oc.link = p;
-      } else oc[k] = k === "code" ? v.toUpperCase() : v;
-      paint();
-    });
+    U.on(node, "click", "[data-oc-edit]", () => cardSheet());
     U.on(node, "click", "[data-hp-new]", () => sheet(null));
     U.on(node, "click", "[data-hp-edit]", (e,t) => { const s = hp.slides.find(x => x.id === t.dataset.hpEdit); if(s) sheet(s); });
     U.on(node, "click", "[data-hp-preview]", () => preview());
@@ -13444,7 +13462,7 @@ const SystemScreen = (function(){
             '<div class="t-cap" style="margin-top:6px">One message per line, up to 6. They scroll at the top of the home page. Leave empty to show the default messages.</div></div>'+
         '</div>'+
         link("New & upcoming slider", "sparkle", 'data-go="/home-slider"')+
-        link("Popup & offer card", "megaphone", 'data-go="/home-popup"')+
+        link("Popup & photo card", "megaphone", 'data-go="/home-popup"')+
         link("Size charts", "ruler", 'data-go="/size-charts"')+
         link("Support messages", "chat", 'data-go="/support"')+
         link("Preview the live store", "globe", 'data-open="'+U.esc(siteUrl())+'"')+
@@ -13969,7 +13987,7 @@ const MoreScreen = (function(){
     ]},
     {label:"Storefront", items:[
       {label:"New & upcoming slider", icon:"sparkle", path:"/home-slider"},
-      {label:"Popup & offer card", icon:"megaphone", path:"/home-popup"},
+      {label:"Popup & photo card", icon:"megaphone", path:"/home-popup"},
       {label:"Content & lookbooks", icon:"image", path:"/content"},
       {label:"Shipping & delivery", icon:"truck", path:"/shipping"},
       {label:"Locations", icon:"pin", path:"/locations"}

@@ -12529,11 +12529,21 @@ const CatalogScreen = (function(){
     const FREQ = [["session","Once per visit"],["day","Once a day"],["always","Every time the home page opens"],["once","Only once per shopper"]];
     const DELAYS = [[0,"Right away"],[1,"After 1 second"],[2,"After 2 seconds"],[3,"After 3 seconds"],[5,"After 5 seconds"],[8,"After 8 seconds"]];
     const live = () => hp.slides.filter(s => s && !s.hidden && s.image);
+    const CTA_HINT = "Any website, like your Facebook page, or a store page like /categories. Leave the button text empty for no button.";
     const storePath = v => {
       const s = String(v || "").trim();
-      const m = s.match(/^https:\/\/(www\.)?airvane\.space(\/[^\s"'<>]*)?$/i);
+      const m = s.match(/^https?:\/\/(www\.)?airvane\.space(\/[^\s"'<>]*)?$/i);
       if(m) return m[2] || "/";
       return /^\/(?!\/)[^\s"'<>]*$/.test(s) ? s : (s ? null : "");
+    };
+    const ctaPath = v => {
+      let s = String(v || "").trim();
+      if(!s) return "";
+      if(/^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#]|$)/i.test(s)) s = "https://" + s;
+      const own = storePath(s);
+      if(own !== null) return own;
+      if(s.length > 500 || !/^https?:\/\/[^\s"'<>\\]+$/i.test(s)) return null;
+      try { const u = new URL(s); return /^https?:$/.test(u.protocol) && !u.username && !u.password && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(u.hostname) ? u.href : null; } catch(e){ return null; }
     };
     function hpState(){
       const now = Date.now();
@@ -12567,8 +12577,8 @@ const CatalogScreen = (function(){
           '<div class="field"><label>Open it</label><div class="sel-wrap"><select class="inp" data-hp-f="delay">'+
             DELAYS.map(f => '<option value="'+f[0]+'"'+(f[0] === Number(hp.delay) ? ' selected' : '')+'>'+f[1]+'</option>').join("")+'</select></div></div>'+
           '<div class="field"><label>Button text (optional)</label><input class="inp" data-hp-c="cta" maxlength="30" value="'+U.esc(hp.cta || "")+'" placeholder="Shop the sale"></div>'+
-          '<div class="field"><label>Button link</label><input class="inp" data-hp-c="ctaLink" maxlength="300" autocapitalize="off" value="'+U.esc(hp.ctaLink || "")+'" placeholder="/categories?sort=discount">'+
-            '<span class="hint">One button under the photo, with exactly the text you write. Leave the text empty for no button. With no link, it opens the photo\'s link, or All categories.</span></div>'+
+          '<div class="field"><label>Button link</label><input class="inp" data-hp-c="ctaLink" type="url" maxlength="500" autocapitalize="off" autocorrect="off" spellcheck="false" value="'+U.esc(hp.ctaLink || "")+'" placeholder="https://facebook.com/yourpage or /categories">'+
+            '<span class="hint" data-hp-lhint>'+CTA_HINT+'</span></div>'+
           '<div class="field-row" style="margin-top:var(--s4)"><div class="field"><label>Starts</label><input class="inp" type="date" data-hp-f="start" value="'+isoDate(hp.start)+'"></div>'+
             '<div class="field"><label>Ends</label><input class="inp" type="date" data-hp-f="end" value="'+isoDate(hp.end)+'"></div></div>'+
           '<span class="hint" style="display:block;margin-top:6px">Leave the dates empty to keep it running until you turn it off.</span>'+
@@ -12835,8 +12845,11 @@ const CatalogScreen = (function(){
     U.on(node, "change", "[data-hp-c]", (e,t) => {
       const v = t.value.trim();
       if(t.dataset.hpC === "ctaLink"){
-        const path = storePath(v);
-        if(path === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); t.value = hp.ctaLink || ""; return; }
+        const path = ctaPath(v), hint = U.qs("[data-hp-lhint]", node);
+        const bad = path === null;
+        t.setAttribute("aria-invalid", bad ? "true" : "false");
+        if(hint){ hint.classList.toggle("hp-bad", bad); hint.textContent = bad ? "This isn't a web link. Paste the full address, like https://facebook.com/yourpage, or a store page like /categories." : CTA_HINT; }
+        if(bad) return;
         hp.ctaLink = path; t.value = path;
       } else { hp.cta = v.replace(/\s+/g, " ").slice(0, 30); t.value = hp.cta; }
     });

@@ -578,11 +578,17 @@ html[data-theme="force-dark"] .tab-badge,
 .hp-pv-img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--surface-3)}
 .hp-pv-x{position:absolute;right:10px;top:10px;width:36px;height:36px;display:grid;place-items:center;background:#fff;color:#111;border:0;cursor:pointer}
 .hp-pv-x svg{width:18px;height:18px}
-.hp-pv-dots{position:absolute;left:0;right:0;bottom:62px;display:flex;justify-content:center;gap:6px}
+.hp-pv-media{position:relative}
+.hp-pv-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px}
 .hp-pv-dots i{width:18px;height:3px;background:rgba(255,255,255,.55)}
 .hp-pv-dots i.on{background:#fff}
-.hp-pv-cta{display:flex;align-items:center;justify-content:center;height:52px;background:#111;color:#fff;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
-.hp-pv-cta[hidden]{display:none}
+.hp-pv-btns{display:flex;flex-wrap:wrap;gap:10px;padding:14px}
+.hp-pv-btn{flex:1 1 0;min-width:max-content;height:46px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #111;border-radius:999px;color:#111;font-size:14px;font-weight:600;white-space:nowrap}
+.hp-pv-btn.pri{background:#111;color:#fff}
+.hp-btn-ed{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px 8px;align-items:center;margin-top:10px}
+.hp-btn-ed .inp + .inp{grid-column:2;min-height:40px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--tx-2)}
+.hp-btn-ed .inp{min-width:0}
+.hp-btn-n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-3);color:var(--tx-2);font-size:11.5px;font-weight:700}
 .hp-pv-cap{margin:0;color:rgba(255,255,255,.85);font-size:12.5px}
 .thumb-lg{width:72px;height:90px;border-radius:var(--r-sm)}
 .thumb span{
@@ -2538,7 +2544,8 @@ const DB = (function(){
   const apiKeys = [], webhooks = [], campaigns = [], automations = [], segments = [], bis = [], wishlist = [];
   const taxRates = [], markets = [], subscribers = [], support = [], users = [], businesses = [], homeSlides = [];
   const homePopup = {}, offerCard = {};
-  const HOME_POPUP_DEFAULT = {enabled:false, slides:[], frequency:"session", delay:2, cta:"Shop now", start:0, end:0};
+  const HOME_POPUP_BUTTONS = [{label:"Shop new arrivals", link:"/new-arrivals"}, {label:"All categories", link:"/categories"}];
+  const HOME_POPUP_DEFAULT = {enabled:false, slides:[], frequency:"session", delay:2, buttons:HOME_POPUP_BUTTONS, start:0, end:0};
   const OFFER_CARD_DEFAULT = {enabled:false, image:"", link:"", alt:""};
   const analytics = {}, kpi = {}, settings = {}, customerNotes = {}, rum = {data:null, error:""};
   const meta = {me:"", loadedAt:0, failed:[], config:{}};
@@ -3581,6 +3588,7 @@ const DB = (function(){
     reset(homePopup);
     Object.assign(homePopup, clone(HOME_POPUP_DEFAULT), cfg.homePopup && typeof cfg.homePopup === "object" && !Array.isArray(cfg.homePopup) ? clone(cfg.homePopup) : {});
     homePopup.slides = arr(homePopup.slides).filter(x => x && typeof x === "object" && x.image).map((x, i) => Object.assign({id:"hp_" + i, image:"", link:"", alt:"", hidden:false}, x));
+    homePopup.buttons = Array.isArray(homePopup.buttons) ? homePopup.buttons.filter(b => b && typeof b === "object").slice(0, 2).map(b => ({label:String(b.label || ""), link:String(b.link || "")})) : clone(HOME_POPUP_BUTTONS);
     reset(offerCard);
     const ocIn = cfg.offerCard && typeof cfg.offerCard === "object" && !Array.isArray(cfg.offerCard) ? cfg.offerCard : {};
     Object.assign(offerCard, clone(OFFER_CARD_DEFAULT), {enabled:ocIn.enabled === true, image:typeof ocIn.image === "string" ? ocIn.image : "", link:typeof ocIn.link === "string" ? ocIn.link : "", alt:typeof ocIn.alt === "string" ? ocIn.alt : ""});
@@ -12545,6 +12553,10 @@ const CatalogScreen = (function(){
       if(!oc.image) return ["Add a photo", "warn"];
       return ["Live", "ok"];
     }
+    function btnHint(){
+      const miss = [0, 1].filter(k => hp.buttons[k] && hp.buttons[k].label.trim() && !hp.buttons[k].link);
+      return miss.length ? "Button " + miss.map(k => k + 1).join(" and ") + " needs a link to show." : "Write any name, shoppers see it on the button. Links start with /, for example /new-arrivals. Leave a name empty to hide that button.";
+    }
     function paint(){
       const hs = hpState(), os = ocState();
       const tiles = hp.slides.map((s, i) =>
@@ -12563,8 +12575,11 @@ const CatalogScreen = (function(){
             FREQ.map(f => '<option value="'+f[0]+'"'+(f[0] === hp.frequency ? ' selected' : '')+'>'+f[1]+'</option>').join("")+'</select></div></div>'+
           '<div class="field"><label>Open it</label><div class="sel-wrap"><select class="inp" data-hp-f="delay">'+
             DELAYS.map(f => '<option value="'+f[0]+'"'+(f[0] === Number(hp.delay) ? ' selected' : '')+'>'+f[1]+'</option>').join("")+'</select></div></div>'+
-          '<div class="field"><label>Button text (optional)</label><input class="inp" data-hp-f="cta" maxlength="30" value="'+U.esc(hp.cta || "")+'" placeholder="Shop now">'+
-            '<span class="hint">Shown under a photo that has a link. Leave empty to make only the photo tappable.</span></div>'+
+          '<div class="field"><label>Buttons under the photo</label>'+
+            [0, 1].map(k => { const b = hp.buttons[k] || {label:"", link:""}; return '<div class="hp-btn-ed"><span class="hp-btn-n" aria-hidden="true">'+(k + 1)+'</span>'+
+              '<input class="inp" data-hp-b="'+k+':label" maxlength="30" value="'+U.esc(b.label)+'" placeholder="'+(k ? 'All categories' : 'Shop new arrivals')+'" aria-label="Button '+(k + 1)+' name">'+
+              '<input class="inp" data-hp-b="'+k+':link" maxlength="300" autocapitalize="off" value="'+U.esc(b.link)+'" placeholder="'+(k ? '/categories' : '/new-arrivals')+'" aria-label="Button '+(k + 1)+' link"></div>'; }).join("")+
+            '<span class="hint'+(/needs a link/.test(btnHint()) ? ' hp-bad' : '')+'" data-hp-bhint>'+U.esc(btnHint())+'</span></div>'+
           '<div class="field-row"><div class="field"><label>Starts</label><input class="inp" type="date" data-hp-f="start" value="'+isoDate(hp.start)+'"></div>'+
             '<div class="field"><label>Ends</label><input class="inp" type="date" data-hp-f="end" value="'+isoDate(hp.end)+'"></div></div>'+
           '<span class="hint" style="display:block;margin-top:6px">Leave the dates empty to keep it running until you turn it off.</span>'+
@@ -12795,18 +12810,18 @@ const CatalogScreen = (function(){
     function preview(){
       const list = live();
       if(!list.length) return;
+      const btns = hp.buttons.filter(b => b && b.label.trim() && b.link).slice(0, 2);
       let i = 0;
       const ov = U.h('<div class="hp-pv" role="dialog" aria-modal="true" aria-label="Popup preview"><div class="hp-pv-box">'+
         '<button type="button" class="hp-pv-x" data-x aria-label="Close preview">'+U.ico("close")+'</button>'+
-        '<img class="hp-pv-img" alt="" data-im><div class="hp-pv-dots" data-dots></div><div class="hp-pv-cta" data-cta></div></div>'+
+        '<div class="hp-pv-media"><img class="hp-pv-img" alt="" data-im><div class="hp-pv-dots" data-dots></div></div>'+
+        (btns.length ? '<div class="hp-pv-btns">'+btns.map((b, k) => '<span class="hp-pv-btn'+(k ? '' : ' pri')+'">'+U.esc(b.label)+(k ? '' : ' →')+'</span>').join("")+'</div>' : '')+'</div>'+
         '<p class="hp-pv-cap">Preview · how shoppers see the popup</p></div>');
-      const im = U.qs("[data-im]", ov), dots = U.qs("[data-dots]", ov), cta = U.qs("[data-cta]", ov);
+      const im = U.qs("[data-im]", ov), dots = U.qs("[data-dots]", ov);
       const draw = () => {
         const s = list[i];
         im.src = s.image; im.alt = s.alt || "";
         dots.innerHTML = list.length > 1 ? list.map((x, k) => '<i class="'+(k === i ? 'on' : '')+'"></i>').join("") : '';
-        cta.textContent = s.link && hp.cta ? hp.cta + " →" : "";
-        cta.hidden = !(s.link && hp.cta);
       };
       draw();
       let t = list.length > 1 ? setInterval(() => { i = (i + 1) % list.length; draw(); }, 3500) : 0;
@@ -12829,11 +12844,21 @@ const CatalogScreen = (function(){
       }
       paint();
     });
+    U.on(node, "change", "[data-hp-b]", (e,t) => {
+      const [k, f] = t.dataset.hpB.split(":"), i = Number(k), v = t.value.trim();
+      while(hp.buttons.length < 2) hp.buttons.push({label:"", link:""});
+      if(f === "link"){
+        const path = storePath(v);
+        if(path === null){ UI.toast("Link must start with / (for example /new-arrivals)", {kind:"crit"}); t.value = hp.buttons[i].link; return; }
+        hp.buttons[i].link = path; t.value = path;
+      } else { hp.buttons[i].label = v.replace(/\s+/g, " ").slice(0, 30); t.value = hp.buttons[i].label; }
+      const hint = U.qs("[data-hp-bhint]", node);
+      if(hint){ hint.textContent = btnHint(); hint.classList.toggle("hp-bad", /needs a link/.test(hint.textContent)); }
+    });
     U.on(node, "change", "[data-hp-f]", (e,t) => {
       const k = t.dataset.hpF, v = t.value;
       if(k === "frequency") hp.frequency = v;
       else if(k === "delay") hp.delay = Math.max(0, Number(v) || 0);
-      else if(k === "cta") hp.cta = v.trim().slice(0, 30);
       else if(k === "start" || k === "end"){
         const start = k === "start" ? parseDate(v) : hp.start, end = k === "end" ? parseDate(v, true) : hp.end;
         if(start && end && end < start){ UI.toast("End date is before the start date", {kind:"crit"}); paint(); return; }

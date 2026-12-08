@@ -567,6 +567,11 @@ html[data-theme="force-dark"] .tab-badge,
 .hp-pick span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px}
 .hp-pick svg{width:26px;height:26px}
 .hp-pick b{color:var(--tx-2);font-size:13px}
+.hp-pick{overflow:hidden}
+.hp-pick canvas{display:block;width:100%;height:100%}
+.hp-sq{width:min(100%,260px);margin:8px auto 0;display:grid;gap:8px}
+.hp-pos{display:grid;gap:2px;font-size:12px;color:var(--tx-3)}
+.hp-pos input{width:100%;accent-color:var(--acc)}
 .hint.hp-bad{color:var(--crit)}
 .hp-pv{position:fixed;inset:0;z-index:400;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:rgba(10,12,16,.62)}
 .hp-pv-box{position:relative;width:min(92vw,520px);background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35)}
@@ -12550,7 +12555,7 @@ const CatalogScreen = (function(){
         '<p class="t-sec" style="margin:0 2px 12px">Promotions shoppers see on your store. Changes go live within about a minute.</p>'+
         '<div class="sec-hd"><h2>Home page popup</h2>'+UI.badge(hs[0], hs[1])+'</div>'+
         '<div class="listcard"><div class="switchrow"><span class="switchrow-main"><b>Show the popup</b><small>A square photo in the centre of the home page. Shoppers close it with the ✕ or by tapping outside.</small></span>'+UI.sw("hp:on", !!hp.enabled)+'</div></div>'+
-        '<div class="hp-spec">'+U.ico("image")+'<span><b>Photo size</b>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px · JPG, PNG or WebP</span></div>'+
+        '<div class="hp-spec">'+U.ico("image")+'<span><b>Photo size</b>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px · JPG, PNG or WebP. A photo of another shape is made square for you.</span></div>'+
         '<div class="hp-grid">'+tiles+'</div>'+
         '<p class="t-cap" style="margin:8px 2px 0">Up to '+MAX+' photos. More than one plays as a slideshow. Tap a photo to change its link, hide it or remove it.</p>'+
         '<div class="card" style="margin-top:14px"><div class="card-pad">'+
@@ -12570,7 +12575,7 @@ const CatalogScreen = (function(){
           '<div class="hp-grid" style="margin-top:12px">'+(oc.image
             ? '<button type="button" class="hp-tile" data-oc-edit aria-label="Edit photo card" style="background:'+DB.coverOf(oc.image)+'">'+(oc.link ? '<span class="hp-ln">'+U.ico("link")+'</span>' : '')+'</button>'
             : '<button type="button" class="hp-tile hp-add" data-oc-edit>'+U.ico("plus")+'<span>Add photo</span></button>')+'</div>'+
-          '<p class="t-cap" style="margin:8px 2px 0">One square photo (1:1), 1500 × 1500 px or 2000 × 2000 px. Tap it to change the photo, add a link or remove it.</p>'+
+          '<p class="t-cap" style="margin:8px 2px 0">One square photo (1:1), 1500 × 1500 px or 2000 × 2000 px. Other shapes are made square for you. Tap it to change the photo, add a link or remove it.</p>'+
         '</div>';
     }
 
@@ -12596,27 +12601,105 @@ const CatalogScreen = (function(){
     const EMPTY_PICK = '<span>'+U.ico("image")+'<b>Square photo</b><small>1500 × 1500 or 2000 × 2000 px</small></span>';
     const pickBody = (w, ph) =>
       '<div class="hp-pick" data-hp-prev style="background:'+DB.coverOf(w.image)+'">'+(w.image ? '' : EMPTY_PICK)+'</div>'+
+      '<div class="hp-sq" data-hp-sq hidden>'+
+        '<div class="seg" data-hp-mode><button type="button" data-v="fit" aria-selected="true">Whole photo</button><button type="button" data-v="fill" aria-selected="false">Fill the square</button></div>'+
+        '<label class="hp-pos" data-hp-posw hidden><span data-hp-posl>Move</span><input type="range" min="0" max="100" value="50" data-hp-pos></label>'+
+      '</div>'+
       '<div class="field"><label>Photo</label><div style="display:flex;gap:8px">'+
         '<input class="inp" data-hp-img inputmode="url" autocapitalize="off" placeholder="https://" value="'+U.esc(w.image)+'">'+
         '<label class="btn" style="flex:none;cursor:pointer">'+U.ico("upload")+'<span>Upload</span><input type="file" accept="image/jpeg,image/png,image/webp" data-hp-file hidden></label></div>'+
-        '<span class="hint" data-hp-hint>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px.</span></div>'+
+        '<span class="hint" data-hp-hint>Square 1:1 · 1500 × 1500 px or 2000 × 2000 px. Other shapes are made square for you.</span></div>'+
       '<div class="field"><label>Link when tapped (optional)</label><input class="inp" data-hp-link maxlength="300" autocapitalize="off" value="'+U.esc(w.link)+'" placeholder="'+ph+'"></div>'+
       '<div class="field"><label>Describe the photo (optional)</label><input class="inp" data-hp-alt maxlength="120" value="'+U.esc(w.alt)+'" placeholder="Festive sale, up to 40% off"><span class="hint">Read out by screen readers.</span></div>';
     function bindPick(el, start){
-      let checked = start;
+      let checked = start, sq = null;
       const inp = U.qs("[data-hp-img]", el), prev = U.qs("[data-hp-prev]", el), hint = U.qs("[data-hp-hint]", el);
+      const box = U.qs("[data-hp-sq]", el), modeEl = U.qs("[data-hp-mode]", el), posW = U.qs("[data-hp-posw]", el), pos = U.qs("[data-hp-pos]", el);
       const say = (t, bad) => { hint.textContent = t; hint.classList.toggle("hp-bad", !!bad); };
       const show = () => { const v = inp.value.trim(); prev.style.background = DB.coverOf(v); prev.innerHTML = v ? '' : EMPTY_PICK; };
-      inp.addEventListener("input", show);
+      const side = () => Math.min(2000, Math.max(MIN_PX, sq.mode === "fill" ? Math.min(sq.w, sq.h) : Math.max(sq.w, sq.h)));
+      const paintSq = (cv, n) => {
+        cv.width = cv.height = n;
+        const g = cv.getContext("2d");
+        g.fillStyle = sq.bg; g.fillRect(0, 0, n, n);
+        g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+        const k = n / (sq.mode === "fill" ? Math.min(sq.w, sq.h) : Math.max(sq.w, sq.h));
+        const dw = sq.w * k, dh = sq.h * k, t = sq.mode === "fill" ? sq.pos / 100 : .5;
+        g.drawImage(sq.bmp, (n - dw) * t, (n - dh) * t, dw, dh);
+      };
+      const drawSq = () => {
+        let cv = prev.querySelector("canvas");
+        if(!cv){ prev.innerHTML = '<canvas></canvas>'; prev.style.background = "none"; cv = prev.firstChild; }
+        paintSq(cv, 560);
+        U.qsa("button", modeEl).forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === sq.mode)));
+        modeEl.hidden = sq.w === sq.h;
+        posW.hidden = sq.mode !== "fill" || sq.w === sq.h;
+        const n = side();
+        say("This photo is " + sq.w + " × " + sq.h + " px. It will be saved as a " + n + " × " + n + " px square.");
+      };
+      const endSq = () => {
+        if(!sq) return;
+        if(sq.bmp.close) sq.bmp.close();
+        sq = null; box.hidden = true; show();
+      };
+      const edgeColor = bmp => {
+        try{
+          const c = document.createElement("canvas"); c.width = c.height = 24;
+          const g = c.getContext("2d"); g.drawImage(bmp, 0, 0, 24, 24);
+          const px = g.getImageData(0, 0, 24, 24).data;
+          let r = 0, gr = 0, b = 0, n = 0;
+          for(let y = 0; y < 24; y++) for(let x = 0; x < 24; x++){
+            if(x > 1 && x < 22 && y > 1 && y < 22) continue;
+            const i = (y * 24 + x) * 4, a = px[i + 3] / 255;
+            r += px[i] * a + 255 * (1 - a); gr += px[i + 1] * a + 255 * (1 - a); b += px[i + 2] * a + 255 * (1 - a); n++;
+          }
+          return "rgb(" + Math.round(r / n) + "," + Math.round(gr / n) + "," + Math.round(b / n) + ")";
+        }catch(e){ return "#ffffff"; }
+      };
+      const startSq = async (blob, name) => {
+        let bmp;
+        endSq();
+        try{ bmp = await createImageBitmap(blob); }catch(e){ return "Couldn't open this photo. Use a JPG, PNG or WebP file."; }
+        const w = bmp.width, h = bmp.height;
+        if(Math.max(w, h) < 1000){ if(bmp.close) bmp.close(); return "This photo is " + w + " × " + h + " px. It is too small. Use a photo at least 1500 px wide or tall."; }
+        sq = {bmp, w, h, bg:edgeColor(bmp), mode:"fit", pos:50, name:name || "photo"};
+        U.qs("[data-hp-posl]", el).textContent = w > h ? "Move left or right" : "Move up or down";
+        pos.value = 50;
+        box.hidden = false;
+        drawSq();
+        return "";
+      };
+      const applySq = async () => {
+        const n = side(), cv = document.createElement("canvas");
+        paintSq(cv, n);
+        const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", .92));
+        if(!blob){ say("Couldn't make the square photo. Try another photo.", true); return ""; }
+        say("Uploading…");
+        const url = await Files.upload(new File([blob], sq.name.replace(/\.[^.]*$/, "") + "-square.jpg", {type:"image/jpeg"}));
+        if(!url){ say("Upload failed. Try again or paste a link.", true); return ""; }
+        endSq();
+        inp.value = url; checked = url; show();
+        say("Uploaded · square photo ready");
+        return url;
+      };
+      U.on(modeEl, "click", "button[data-v]", (e,t) => { if(!sq) return; sq.mode = t.dataset.v; drawSq(); });
+      pos.addEventListener("input", () => { if(!sq) return; sq.pos = Number(pos.value) || 0; drawSq(); });
+      inp.addEventListener("input", () => { endSq(); show(); });
       U.qs("[data-hp-file]", el).addEventListener("change", async e => {
         const file = e.target.files && e.target.files[0];
         e.target.value = "";
         if(!file) return;
         say("Checking photo size…");
         const local = URL.createObjectURL(file);
-        const bad = sizeProblem(await measure(local));
+        const d = await measure(local);
         URL.revokeObjectURL(local);
-        if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return; }
+        if(!d){ const m = "Couldn't open this photo. Use a JPG, PNG or WebP file."; say(m, true); UI.toast(m, {kind:"crit"}); return; }
+        if(sizeProblem(d)){
+          const bad = await startSq(file, file.name);
+          if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); }
+          return;
+        }
+        endSq();
         say("Uploading…");
         const url = await Files.upload(file);
         if(!url){ say("Upload failed. Try again or paste a link.", true); return; }
@@ -12624,16 +12707,25 @@ const CatalogScreen = (function(){
         say("Uploaded · square photo ready");
       });
       return async () => {
+        const link = storePath(U.qs("[data-hp-link]", el).value);
+        if(link === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); return null; }
+        if(sq && !(await applySq())) return null;
         const img = inp.value.trim();
         if(!/^https:\/\/[^\s"'<>]+$/i.test(img)){ UI.toast("Add a photo (upload it or paste an https link)", {kind:"crit"}); return null; }
         if(img !== checked){
           say("Checking photo size…");
-          const bad = sizeProblem(await measure(img));
-          if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return null; }
+          const d = await measure(img);
+          if(!d){ const m = "Couldn't open this photo. Check the link or upload it again."; say(m, true); UI.toast(m, {kind:"crit"}); return null; }
+          if(sizeProblem(d)){
+            const blob = await fetch(img, {mode:"cors", credentials:"omit"}).then(r => r.ok ? r.blob() : null).catch(() => null);
+            let bad = blob && /^image\//.test(blob.type) ? await startSq(blob, "photo") : "x";
+            if(bad && !/too small/.test(bad)) bad = "This photo is " + d.w + " × " + d.h + " px. Upload the photo file and it will be made square for you.";
+            if(bad){ say(bad, true); UI.toast(bad, {kind:"crit"}); return null; }
+            UI.toast("Choose how to make it square, then tap " + (U.qs("[data-ok]", el) ? U.qs("[data-ok]", el).textContent : "Save"));
+            return null;
+          }
           checked = img;
         }
-        const link = storePath(U.qs("[data-hp-link]", el).value);
-        if(link === null){ UI.toast("Link must start with / (for example /categories)", {kind:"crit"}); return null; }
         return {image:img, link, alt:U.qs("[data-hp-alt]", el).value.trim()};
       };
     }

@@ -1461,7 +1461,6 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 .gx-meta{display:flex;justify-content:flex-end;margin-top:-2px}
 .gx-meta a{font-size:13.5px;font-weight:620;color:var(--tx-2);text-decoration:none;padding:4px 2px;border-radius:6px}
 .gx-meta a:hover{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
-.gx-ts{display:flex;justify-content:center;min-height:66px}
 .gx-go{position:relative;overflow:hidden;margin-top:4px;height:56px;width:100%;border:0;border-radius:16px;background:var(--ink);color:var(--ink-on);font:inherit;font-size:16px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(9,9,11,.6),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s var(--ease-std),box-shadow .25s,background-color .35s}
 .gx-go::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease-dec)}
 .gx-go:hover::before{transform:translateX(120%)}
@@ -14809,25 +14808,10 @@ const Api = (function(){
 const Auth = (function(){
   const LAST = "av-admin-email";
   let me = null;
-  let checkReady = null;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const lastEmail = () => { try{ return localStorage.getItem(LAST) || ""; }catch(e){ return ""; } };
   const keepEmail = v => { try{ localStorage.setItem(LAST, v); }catch(e){} };
   const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function loadCheck(){
-    if(checkReady) return checkReady;
-    checkReady = new Promise((resolve, reject) => {
-      if(window.turnstile) return resolve(window.turnstile);
-      const s = document.createElement("script");
-      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-      s.async = true; s.defer = true;
-      s.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("The extra check could not start"));
-      s.onerror = () => { checkReady = null; reject(new Error("The extra check could not load")); };
-      document.head.appendChild(s);
-    });
-    return checkReady;
-  }
 
   async function check(){
     try{
@@ -14950,7 +14934,6 @@ const Auth = (function(){
               '<button type="button" class="gx-eye" data-eye aria-label="Show password" aria-pressed="false">'+U.ico("eye")+'</button></div>'+
             '<p class="gx-caps" data-caps hidden>'+U.ico("alert")+'Caps Lock is on</p>'+
             '<div class="gx-meta"><a href="https://airvane.space/forgot-password" target="_blank" rel="noopener">Forgot password?</a></div>'+
-            '<div class="gx-ts" data-ts hidden></div>'+
             '<button class="gx-go" type="submit" data-go><span class="gx-go-t" data-got>Sign in</span>'+'<svg class="gx-go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
               '<span class="gx-go-sp" aria-hidden="true"></span><svg class="gx-go-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+
           '</form>'+
@@ -14969,10 +14952,9 @@ const Auth = (function(){
       const err = U.qs("[data-err]", el);
       const errT = U.qs("[data-errt]", el);
       const caps = U.qs("[data-caps]", el);
-      const tsBox = U.qs("[data-ts]", el);
       const emailI = U.qs("#gEmail", el), passI = U.qs("#gPass", el);
       const eye = U.qs("[data-eye]", el);
-      let busy = false, token = "", wid = null, checkOn = false;
+      let busy = false;
 
       const clearBad = () => [emailI, passI].forEach(i => i.removeAttribute("aria-invalid"));
       const hideErr = () => { err.classList.remove("on"); };
@@ -15011,20 +14993,6 @@ const Auth = (function(){
       [emailI, passI].forEach(i => i.addEventListener("input", () => { i.removeAttribute("aria-invalid"); }));
       U.qs("[data-reload]", el).onclick = () => location.reload();
 
-      const resetCheck = () => { token = ""; try{ if(window.turnstile && wid !== null) window.turnstile.reset(wid); }catch(e){} };
-      const startCheck = () => {
-        checkOn = true;
-        tsBox.hidden = false;
-        loadCheck().then(ts => {
-          wid = ts.render(tsBox, {
-            sitekey:"0x4AAAAAAF3WFVdpCzok0C5B",
-            theme:"auto",
-            callback:t => { token = t; if(!busy) f.requestSubmit(); },
-            "expired-callback":() => { token = ""; }, "error-callback":() => { token = ""; }
-          });
-        }).catch(e => showErr(e.message + ". Sign in on airvane.space, then reload this page."));
-      };
-
       setTimeout(() => (saved ? passI : emailI).focus({preventScroll:true}), calm() ? 0 : 520);
 
       f.addEventListener("submit", async ev => {
@@ -15035,12 +15003,10 @@ const Auth = (function(){
         if(!email){ showErr("Enter your email address.", emailI); return; }
         if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)){ showErr("That email address doesn't look right.", emailI); return; }
         if(!password){ showErr("Enter your password.", passI); return; }
-        if(checkOn && !token){ showErr("Complete the check below and you will be signed in."); return; }
         hideErr();
         setState("busy");
         try{
           const body = {userEmail:email, userPassword:password};
-          if(token) body.turnstileToken = token;
           await Api.post("/auth/api/login", body);
           const c = await check();
           if(c.ok){
@@ -15057,7 +15023,6 @@ const Auth = (function(){
         }catch(e){
           setState("");
           const m = String(e.message || "");
-          if(e.status === 403 && /verif/i.test(m) && !checkOn){ startCheck(); showErr("One more step: complete the quick check below to sign in."); return; }
           if(e.status === 404) showErr("No account uses this email address.", emailI);
           else if(e.status === 400 && /password/i.test(m)) showErr("That password isn't right. Try again.", passI);
           else if(e.status === 409) showErr(m || "This account has no password yet. Create one with Forgot password.");
@@ -15065,7 +15030,6 @@ const Auth = (function(){
           else if(e.status === 0) showErr(m || "Could not reach airvane.space. Check your connection.");
           else showErr(m || "Could not sign in. Try again.");
         }
-        resetCheck();
       });
     });
   }

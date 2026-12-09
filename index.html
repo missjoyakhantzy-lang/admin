@@ -1344,18 +1344,188 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 }
 
 
-.gate{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:24px 16px;background:var(--bg);overflow:auto}
-.gate-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg,18px);padding:28px 22px 22px;box-shadow:0 18px 50px rgba(0,0,0,.08)}
-.gate-card h1{font-size:22px;font-weight:650;letter-spacing:-.01em;margin:14px 0 6px;color:var(--tx)}
-.gate-card form{margin-top:18px}
-.gate-brand{font-weight:700;letter-spacing:.32em;font-size:13px;color:var(--tx)}
-.gate-load{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-.gate-spin{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--border);border-top-color:var(--tx);animation:gspin .8s linear infinite}
+.gate{position:fixed;inset:0;z-index:9000;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased;animation:gxFade .35s var(--ease-std) both}
+.gate.gate-out,.gate.gx-leave{animation:gxFadeOut .3s var(--ease-std) forwards;pointer-events:none}
+@keyframes gxFade{from{opacity:0}}
+@keyframes gxFadeOut{to{opacity:0;transform:scale(1.012)}}
 @keyframes gspin{to{transform:rotate(360deg)}}
-.gate-err{margin-top:14px}
-.gate-ts{min-height:66px;margin:6px 0 12px;display:flex;justify-content:center}
-.gate-alt{margin-top:16px;font-size:13px;color:var(--tx-2);text-align:center}
-.gate-alt a{color:var(--tx);text-decoration:underline}
+@keyframes gxUp{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+.gx{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;padding:14px;min-height:100%}
+.gx-art{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:#0a0b0d;color:#f4f4f5;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:32px 38px 36px;min-height:calc(100dvh - 28px);--px:0;--py:0;--sx:62%;--sy:38%}
+.gx-art::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.05) 50%,transparent 58%);transform:translateX(-100%);animation:gxSweep 9s ease-in-out 1.5s infinite}
+@keyframes gxSweep{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+.gx-aur{position:absolute;inset:-20%;z-index:-3;pointer-events:none}
+.gx-aur i{position:absolute;border-radius:50%;filter:blur(56px);will-change:transform}
+.gx-aur i:nth-child(1){width:56%;height:56%;left:6%;top:4%;opacity:.8;background:radial-gradient(circle,#13808a 0%,rgba(19,128,138,0) 68%);animation:gxDrift1 22s ease-in-out infinite alternate}
+.gx-aur i:nth-child(2){width:48%;height:48%;right:0;top:30%;opacity:.5;background:radial-gradient(circle,#c2763a 0%,rgba(194,118,58,0) 68%);animation:gxDrift2 26s ease-in-out infinite alternate}
+.gx-aur i:nth-child(3){width:62%;height:62%;left:22%;bottom:-8%;opacity:.6;background:radial-gradient(circle,#4b5fa8 0%,rgba(75,95,168,0) 68%);animation:gxDrift3 30s ease-in-out infinite alternate}
+@keyframes gxDrift1{to{transform:translate3d(18%,12%,0) scale(1.15)}}
+@keyframes gxDrift2{to{transform:translate3d(-22%,-12%,0) scale(.9)}}
+@keyframes gxDrift3{to{transform:translate3d(-12%,-16%,0) scale(1.12)}}
+.gx-grid{position:absolute;inset:0;z-index:-2;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.3px);background-size:22px 22px;-webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 45%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse 75% 65% at 50% 45%,#000 25%,transparent 75%);animation:gxPan 36s linear infinite}
+@keyframes gxPan{to{background-position:22px 44px}}
+.gx-spot{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(460px circle at var(--sx) var(--sy),rgba(255,255,255,.075),transparent 62%)}
+.gx-top{display:flex;align-items:center;justify-content:space-between;gap:12px;animation:gxUp .7s var(--ease-dec) .05s both}
+.gx-logo{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.34em;font-size:13px;color:#fff}
+.gx-mark{position:relative;flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:760;font-size:19px;letter-spacing:-.02em;color:#0a0b0d;background:linear-gradient(145deg,#fff,#d6dbe0);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 0 #fff;overflow:hidden}
+.gx-mark::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);transform:translateX(-120%);animation:gxShine 5.5s ease-in-out 1.2s infinite}
+@keyframes gxShine{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.gx-status{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:600;color:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.gx-status i{width:7px;height:7px;border-radius:50%;background:#7ccbd2;animation:gxPing 2.2s ease-out infinite}
+@keyframes gxPing{0%{box-shadow:0 0 0 0 rgba(124,203,210,.6)}70%,100%{box-shadow:0 0 0 8px rgba(124,203,210,0)}}
+.gx-stage{position:relative;flex:1;display:grid;place-items:center;min-height:320px}
+.gx-comp{position:relative;width:440px;height:330px;animation:gxRise 1s var(--ease-dec) .25s both}
+@keyframes gxRise{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.gx-ring{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;border:1px dashed rgba(255,255,255,.14);animation:gspin 70s linear infinite;pointer-events:none}
+.gx-ring::before,.gx-ring::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%}
+.gx-ring::before{left:13.4%;top:13.4%;background:#7ccbd2;box-shadow:0 0 16px 4px rgba(124,203,210,.55)}
+.gx-ring::after{right:22%;bottom:5.6%;background:#e9a46a;box-shadow:0 0 16px 4px rgba(233,164,106,.5)}
+.gx-ring.gx-ring2{width:290px;height:290px;margin:-145px 0 0 -145px;border-style:solid;border-color:rgba(255,255,255,.07);animation-duration:46s;animation-direction:reverse}
+.gx-ring.gx-ring2::after{display:none}
+.gx-ring.gx-ring2::before{left:auto;right:-4px;top:50%;background:#a9b6ea;box-shadow:0 0 14px 3px rgba(169,182,234,.5)}
+.gx-par{position:absolute;transform:translate3d(calc(var(--px) * var(--dx,10px)),calc(var(--py) * var(--dy,8px)),0);transition:transform .6s var(--ease-dec)}
+.gx-glass{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);border-radius:18px;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:0 30px 60px -22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14);animation:gxFloat 7s ease-in-out infinite alternate}
+@keyframes gxFloat{to{transform:translateY(-8px)}}
+.gx-p1{width:300px;padding:16px 16px 12px}
+.gx-ph{display:flex;align-items:center;gap:8px}
+.gx-ph .gx-sk:last-child{margin-left:auto}
+.gx-dot{width:9px;height:9px;border-radius:50%;background:#7ccbd2;box-shadow:0 0 10px rgba(124,203,210,.7)}
+.gx-sk{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.gx-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:translateX(-100%);animation:gxShim 2.4s ease-in-out infinite}
+@keyframes gxShim{60%,100%{transform:translateX(100%)}}
+.gx-sk-pill{width:44px;height:16px}
+.gx-sk-lg{height:14px;margin:14px 0 10px;background:rgba(255,255,255,.22)}
+.gx-sk-s{height:6px;background:rgba(255,255,255,.09)}
+.gx-chart{display:block;width:100%;height:auto;overflow:visible}
+.gx-line{stroke-dasharray:1;stroke-dashoffset:1;animation:gxDraw 7s var(--ease-dec) .9s infinite}
+.gx-area{opacity:.9;animation:gxArea 7s var(--ease-dec) .9s infinite}
+.gx-end{fill:#e9a46a;transform-box:fill-box;transform-origin:center;animation:gxEnd 7s var(--ease-dec) .9s infinite}
+@keyframes gxDraw{0%{stroke-dashoffset:1;opacity:1}42%{stroke-dashoffset:0}86%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+@keyframes gxArea{0%,12%{opacity:0}46%,86%{opacity:.9}96%,100%{opacity:0}}
+@keyframes gxEnd{0%,36%{transform:scale(0)}44%{transform:scale(1.5)}50%,86%{transform:scale(1)}96%,100%{transform:scale(0)}}
+.gx-axis{display:flex;justify-content:space-between;margin-top:8px}
+.gx-axis i{width:14px;height:5px;border-radius:99px;background:rgba(255,255,255,.1)}
+.gx-p2{width:240px;padding:10px;animation-delay:-3.5s}
+.gx-row{display:flex;align-items:center;gap:10px;padding:8px 6px}
+.gx-row+.gx-row{border-top:1px solid rgba(255,255,255,.07)}
+.gx-tile{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,var(--t),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.gx-tile svg{width:17px;height:17px}
+.gx-lines{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.gx-tick{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(95,209,154,.16);color:#5fd19a;transform:scale(0);animation:gxTickIn 6s var(--ease-dec) infinite;animation-delay:calc(1.6s + var(--i) * .45s)}
+.gx-tick svg{width:12px;height:12px;stroke-width:2.6}
+@keyframes gxTickIn{0%{transform:scale(0)}8%{transform:scale(1.25)}12%,80%{transform:scale(1)}90%,100%{transform:scale(0)}}
+.gx-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:99px;font-size:12.5px;font-weight:650;color:#fff;white-space:nowrap;animation-delay:-1.8s;animation-duration:5.5s}
+.gx-chip svg{width:15px;height:15px;color:#e9a46a}
+.gx-copy{position:relative;animation:gxUp .8s var(--ease-dec) .35s both}
+.gx-copy h2{font-size:clamp(26px,2.5vw,36px);line-height:1.12;letter-spacing:-.025em;font-weight:680;max-width:16ch;color:#fff}
+.gx-copy h2 em{font-style:normal;background:linear-gradient(90deg,#7ccbd2,#e9a46a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gx-copy p{margin-top:12px;color:rgba(244,244,245,.66);font-size:15px;line-height:1.55;max-width:44ch}
+.gx-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.gx-tags span{display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 10px;border-radius:99px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.84);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.gx-tags svg{width:15px;height:15px;opacity:.85}
+.gx-orb{display:none}
+.gx-side{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px 28px;min-width:0}
+.gx-card{width:100%;max-width:396px;position:relative}
+.gx-card>*{animation:gxUp .7s var(--ease-dec) both;animation-delay:calc(var(--d,0) * 70ms + 140ms)}
+.gx-card.gx-shake{animation:gxShake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes gxShake{20%,80%{transform:translateX(-2px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.gx-kick{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:650;color:var(--acc-text);background:var(--acc-weak);border:1px solid var(--acc-weak-br);padding:6px 12px 6px 9px;border-radius:99px}
+.gx-kick svg{width:14px;height:14px}
+.gx-card h1{font-size:32px;line-height:1.1;letter-spacing:-.03em;font-weight:720;margin-top:18px;color:var(--tx)}
+.gx-sub{margin-top:8px;color:var(--tx-2);font-size:15px;line-height:1.5}
+.gx-err{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--ease-dec),margin-top .32s var(--ease-dec)}
+.gx-err.on{grid-template-rows:1fr;margin-top:18px}
+.gx-err>div{overflow:hidden;min-height:0}
+.gx-err-in{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--crit-bg);border:1px solid var(--crit-br);color:var(--crit);font-size:13.5px;line-height:1.45;font-weight:560}
+.gx-err-in svg{width:18px;height:18px;flex:none;margin-top:1px}
+.gx-form{margin-top:24px;display:flex;flex-direction:column;gap:14px}
+.gx-f{position:relative}
+.gx-f input{width:100%;height:58px;padding:22px 16px 7px 46px;border-radius:16px;border:1px solid var(--border-strong);background:var(--surface);color:var(--tx);font:inherit;font-size:16px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .25s,background-color .2s}
+.gx-f.gx-pw input{padding-right:54px}
+.gx-f input:hover{border-color:var(--n400)}
+.gx-f input:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--acc-weak)}
+.gx-f input[aria-invalid="true"]{border-color:var(--crit);box-shadow:0 0 0 4px var(--crit-bg)}
+.gx-f input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--surface) inset;-webkit-text-fill-color:var(--tx);caret-color:var(--tx)}
+.gx-f input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 40px var(--surface) inset,0 0 0 4px var(--acc-weak)}
+.gx-f label{position:absolute;left:46px;right:54px;top:19px;font-size:15.5px;line-height:20px;color:var(--tx-3);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:top .22s var(--ease-dec),font-size .22s var(--ease-dec),color .2s}
+.gx-f input:focus+label,.gx-f input:not(:placeholder-shown)+label,.gx-f input:-webkit-autofill+label{top:9px;font-size:12px;font-weight:620;color:var(--tx-2)}
+.gx-f input:focus+label{color:var(--acc-text)}
+.gx-fi{position:absolute;left:15px;top:19px;width:20px;height:20px;color:var(--tx-3);pointer-events:none;transition:color .2s,transform .25s var(--ease-dec)}
+.gx-f input:focus~.gx-fi{color:var(--acc);transform:scale(1.06)}
+.gx-eye{position:absolute;right:8px;top:9px;width:40px;height:40px;border-radius:12px;border:0;background:none;color:var(--tx-3);display:grid;place-items:center;cursor:pointer;transition:background-color .2s,color .2s}
+.gx-eye:hover{background:var(--surface-3);color:var(--tx)}
+.gx-eye:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.gx-eye svg{width:20px;height:20px}
+.gx-caps{display:flex;align-items:center;gap:6px;margin-top:-6px;font-size:12.5px;font-weight:600;color:var(--warn)}
+.gx-caps svg{width:14px;height:14px}
+.gx-meta{display:flex;justify-content:flex-end;margin-top:-2px}
+.gx-meta a{font-size:13.5px;font-weight:620;color:var(--tx-2);text-decoration:none;padding:4px 2px;border-radius:6px}
+.gx-meta a:hover{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+.gx-ts{display:flex;justify-content:center;min-height:66px}
+.gx-go{position:relative;overflow:hidden;margin-top:4px;height:56px;width:100%;border:0;border-radius:16px;background:var(--ink);color:var(--ink-on);font:inherit;font-size:16px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(9,9,11,.6),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s var(--ease-std),box-shadow .25s,background-color .35s}
+.gx-go::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease-dec)}
+.gx-go:hover::before{transform:translateX(120%)}
+.gx-go:hover{box-shadow:0 18px 32px -14px rgba(9,9,11,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+.gx-go:active{transform:scale(.985)}
+.gx-go:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.gx-go:disabled{cursor:default}
+.gx-go-t,.gx-go-a{position:relative;transition:opacity .2s,transform .25s var(--ease-dec)}
+.gx-go-a{width:18px;height:18px}
+.gx-go:hover .gx-go-a{transform:translateX(4px)}
+.gx-go-sp{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2.4px solid transparent;border-top-color:currentColor;border-left-color:currentColor;opacity:0;animation:gspin .75s linear infinite;transition:opacity .2s}
+.gx-go-ok{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;stroke-width:2.6}
+.gx-go-ok path{stroke-dasharray:24;stroke-dashoffset:24}
+.gx-go[data-state="busy"] .gx-go-t,.gx-go[data-state="busy"] .gx-go-a,.gx-go[data-state="ok"] .gx-go-t,.gx-go[data-state="ok"] .gx-go-a{opacity:0;transform:translateY(-8px)}
+.gx-go[data-state="busy"] .gx-go-sp{opacity:1}
+.gx-go[data-state="ok"]{background:var(--ok);color:#fff}
+.gx-go[data-state="ok"] .gx-go-ok{opacity:1}
+.gx-go[data-state="ok"] .gx-go-ok path{animation:gxTick .45s var(--ease-dec) .05s forwards}
+@keyframes gxTick{to{stroke-dashoffset:0}}
+.gx-alt{margin-top:22px;padding-top:18px;border-top:1px solid var(--hairline);font-size:13px;color:var(--tx-2);text-align:center}
+.gx-alt a{color:var(--tx);font-weight:600}
+.gx-foot{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:28px;font-size:12.5px;color:var(--tx-3);text-align:center;animation:gxUp .7s var(--ease-dec) .7s both}
+.gx-foot svg{width:14px;height:14px;flex:none}
+@media (max-height:780px) and (min-width:960px){.gx-comp{transform:scale(.86)}.gx-stage{min-height:280px}}
+@media (max-width:1180px) and (min-width:960px){.gx-art{padding:28px 30px 30px}.gx-comp{transform:scale(.84)}}
+@media (max-width:959px){
+  .gx{display:block;padding:0}
+  .gx-art{min-height:0;border-radius:0 0 30px 30px;padding:calc(18px + var(--sat)) 22px 66px;gap:30px}
+  .gx-stage,.gx-tags{display:none}
+  .gx-orb{display:block;position:absolute;right:-90px;top:-70px;width:260px;height:260px;z-index:-1;pointer-events:none}
+  .gx-orb .gx-ring{width:260px;height:260px;margin:-130px 0 0 -130px}
+  .gx-orb .gx-ring.gx-ring2{width:170px;height:170px;margin:-85px 0 0 -85px}
+  .gx-copy h2{font-size:27px;max-width:17ch}
+  .gx-copy p{font-size:14px;margin-top:8px}
+  .gx-side{position:relative;z-index:1;margin-top:-42px;padding:0 14px calc(22px + var(--sab))}
+  .gx-card{max-width:480px;background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:24px 20px 20px;box-shadow:0 28px 60px -28px rgba(9,9,11,.4)}
+  .gx-card h1{font-size:27px;margin-top:16px}
+  .gx-foot{margin-top:18px}
+}
+@media (max-width:380px){.gx-copy p{display:none}.gx-art{padding-bottom:58px}}
+.gs{display:grid;place-items:center;padding:24px 16px}
+.gs-box{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;animation:gxUp .6s var(--ease-dec) both}
+.gs-mark{position:relative;width:72px;height:72px;display:grid;place-items:center}
+.gs-mark b{width:52px;height:52px;border-radius:16px;background:var(--ink);color:var(--ink-on);display:grid;place-items:center;font-size:24px;font-weight:760;letter-spacing:-.02em;box-shadow:0 14px 30px -12px rgba(9,9,11,.55)}
+.gs-mark i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);border-right-color:var(--c2);animation:gspin 1.1s linear infinite}
+.gs-name{font-weight:700;letter-spacing:.34em;margin-right:-.34em;font-size:12.5px;color:var(--tx)}
+.gs-t{color:var(--tx-2);font-size:14px;max-width:32ch}
+.gs-bar{width:180px;height:3px;border-radius:99px;background:var(--surface-3);overflow:hidden;position:relative}
+.gs-bar i{position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:inherit;background:linear-gradient(90deg,var(--acc),var(--c2));animation:gsBar 1.3s var(--ease-std) infinite}
+@keyframes gsBar{to{left:100%}}
+.gs-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:28px 22px 22px;box-shadow:0 28px 60px -28px rgba(9,9,11,.35);text-align:center;animation:gxUp .6s var(--ease-dec) both}
+.gs-ic{width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--crit-bg);color:var(--crit);border:1px solid var(--crit-br)}
+.gs-ic svg{width:24px;height:24px}
+.gs-card h1{font-size:21px;font-weight:700;letter-spacing:-.015em;margin-top:16px;color:var(--tx)}
+.gs-card p{margin-top:8px;color:var(--tx-2);font-size:14px;line-height:1.5}
+.gs-card .btn{border-radius:14px}
+@media (prefers-reduced-motion:reduce){
+  .gate,.gate.gate-out,.gate.gx-leave,.gx-card>*,.gx-card.gx-shake,.gx-top,.gx-copy,.gx-comp,.gx-foot,.gx-aur i,.gx-grid,.gx-ring,.gx-glass,.gx-line,.gx-area,.gx-end,.gx-tick,.gx-mark::after,.gx-art::after,.gx-status i,.gx-sk::after,.gs-box,.gs-card,.gx-go-ok path{animation:none!important}
+  .gate.gate-out,.gate.gx-leave{opacity:0}
+  .gx-line,.gx-go-ok path{stroke-dashoffset:0}
+  .gx-tick,.gx-end{transform:none}
+  .gx-par,.gx-err,.gx-f label,.gx-go::before{transition:none}
+  .gs-mark i,.gs-bar i,.gx-go-sp{animation-duration:2.4s}
+}
 .linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--tx);text-decoration:underline;cursor:pointer}
 .syncpill{position:fixed;z-index:8500;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--r-pill,999px);background:var(--surface);border:1px solid var(--border);box-shadow:0 6px 20px rgba(0,0,0,.08);font-size:12.5px;font-weight:560;color:var(--tx-2);cursor:default}
 .syncpill svg{width:14px;height:14px}
@@ -1367,7 +1537,7 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 .media-item[style*="url("]{background-size:cover}
 .live-src{font-size:11.5px;color:var(--tx-3);margin-top:6px}
 .note-box{white-space:pre-wrap}
-@media (prefers-reduced-motion:reduce){.gate-spin,.syncpill-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.syncpill-dot{animation:none}}
 @keyframes leRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes leIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes leSpin{to{transform:rotate(360deg)}}
@@ -14637,22 +14807,26 @@ const Api = (function(){
 })();
 
 const Auth = (function(){
-  const SITEKEY = "0x4AAAAAAF3WFVdpCzok0C5B";
-  let tsReady = null;
+  const LAST = "av-admin-email";
   let me = null;
+  let checkReady = null;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const lastEmail = () => { try{ return localStorage.getItem(LAST) || ""; }catch(e){ return ""; } };
+  const keepEmail = v => { try{ localStorage.setItem(LAST, v); }catch(e){} };
+  const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function loadTurnstile(){
-    if(tsReady) return tsReady;
-    tsReady = new Promise((resolve, reject) => {
+  function loadCheck(){
+    if(checkReady) return checkReady;
+    checkReady = new Promise((resolve, reject) => {
       if(window.turnstile) return resolve(window.turnstile);
       const s = document.createElement("script");
       s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
       s.async = true; s.defer = true;
-      s.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Security check unavailable"));
-      s.onerror = () => { tsReady = null; reject(new Error("Could not load the security check")); };
+      s.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("The extra check could not start"));
+      s.onerror = () => { checkReady = null; reject(new Error("The extra check could not load")); };
       document.head.appendChild(s);
     });
-    return tsReady;
+    return checkReady;
   }
 
   async function check(){
@@ -14663,83 +14837,235 @@ const Auth = (function(){
     }catch(e){ return {ok:false, status:e.status, message:e.message}; }
   }
 
-  function splash(text){
+  function shell(cls){
     let el = U.qs("#gate");
     if(!el){
       el = document.createElement("div");
       el.id = "gate";
-      el.className = "gate";
       document.body.appendChild(el);
     }
-    el.innerHTML = '<div class="gate-card gate-load"><div class="gate-brand">AIRVANE</div>'+
-      '<span class="gate-spin" aria-hidden="true"></span><p class="t-sec" role="status">'+U.esc(text || "Loading your store…")+'</p></div>';
+    el.className = "gate " + cls;
     el.hidden = false;
+    ["role","aria-modal","aria-labelledby"].forEach(a => el.removeAttribute(a));
     return el;
   }
-  function hideGate(){ const el = U.qs("#gate"); if(el) el.remove(); }
+
+  function splash(text){
+    const el = shell("gs");
+    el.innerHTML = '<div class="gs-box"><span class="gs-mark" aria-hidden="true"><b>A</b><i></i></span>'+
+      '<div class="gs-name">AIRVANE</div><p class="gs-t" role="status">'+U.esc(text || "Loading your store…")+'</p>'+
+      '<span class="gs-bar" aria-hidden="true"><i></i></span></div>';
+    return el;
+  }
+  function hideGate(){
+    const el = U.qs("#gate");
+    if(!el) return;
+    el.id = "";
+    el.classList.add("gate-out");
+    setTimeout(() => el.remove(), calm() ? 0 : 300);
+  }
 
   function fail(text, onRetry){
-    const el = splash("");
-    el.innerHTML = '<div class="gate-card"><div class="gate-brand">AIRVANE</div>'+
-      '<h1>Could not load the store</h1><p class="t-sec">'+U.esc(text || "Check your connection and try again.")+'</p>'+
-      '<button class="btn btn-pri btn-block btn-lg" data-retry style="margin-top:18px">Try again</button>'+
+    const el = shell("gs");
+    el.innerHTML = '<div class="gs-card" role="alertdialog" aria-labelledby="gsT"><span class="gs-ic">'+U.ico("alert")+'</span>'+
+      '<h1 id="gsT">Could not load the store</h1><p>'+U.esc(text || "Check your connection and try again.")+'</p>'+
+      '<button class="btn btn-pri btn-block btn-lg" data-retry style="margin-top:20px">Try again</button>'+
       '<button class="btn btn-block" data-out style="margin-top:10px">Sign out</button></div>';
     U.qs("[data-retry]", el).onclick = onRetry;
     U.qs("[data-out]", el).onclick = signOut;
   }
 
+  function art(){
+    const row = (ic, tint, w1, w2, i) => '<div class="gx-row"><span class="gx-tile" style="--t:'+tint+'">'+U.ico(ic)+'</span>'+
+      '<span class="gx-lines"><span class="gx-sk" style="width:'+w1+'px"></span><span class="gx-sk gx-sk-s" style="width:'+w2+'px"></span></span>'+
+      '<span class="gx-tick" style="--i:'+i+'">'+U.ico("check")+'</span></div>';
+    const path = "M0 70C20 66 30 52 52 54S86 70 104 58S136 24 160 30S198 50 216 36S248 14 268 10";
+    return '<section class="gx-art" aria-hidden="true">'+
+      '<div class="gx-aur"><i></i><i></i><i></i></div><div class="gx-grid"></div><div class="gx-spot"></div>'+
+      '<div class="gx-orb"><span class="gx-ring"></span><span class="gx-ring gx-ring2"></span></div>'+
+      '<div class="gx-top"><div class="gx-logo"><span class="gx-mark">A</span><span>AIRVANE</span></div>'+
+        '<span class="gx-status"><i></i>Admin console</span></div>'+
+      '<div class="gx-stage"><div class="gx-comp">'+
+        '<span class="gx-ring"></span><span class="gx-ring gx-ring2"></span>'+
+        '<div class="gx-par" style="--dx:-14px;--dy:-10px;left:0;top:30px"><div class="gx-glass gx-p1">'+
+          '<div class="gx-ph"><span class="gx-dot"></span><span class="gx-sk" style="width:84px"></span><span class="gx-sk gx-sk-pill"></span></div>'+
+          '<span class="gx-sk gx-sk-lg" style="width:124px"></span>'+
+          '<svg class="gx-chart" viewBox="0 0 268 86" fill="none"><defs>'+
+            '<linearGradient id="gxA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49aab2" stop-opacity=".45"/><stop offset="1" stop-color="#49aab2" stop-opacity="0"/></linearGradient>'+
+            '<linearGradient id="gxL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7ccbd2"/><stop offset="1" stop-color="#e9a46a"/></linearGradient></defs>'+
+            '<path class="gx-area" d="'+path+'L268 86L0 86Z" fill="url(#gxA)"/>'+
+            '<path class="gx-line" d="'+path+'" stroke="url(#gxL)" stroke-width="2.4" stroke-linecap="round" pathLength="1"/>'+
+            '<circle class="gx-end" cx="268" cy="10" r="4"/></svg>'+
+          '<div class="gx-axis"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+        '</div></div>'+
+        '<div class="gx-par" style="--dx:18px;--dy:14px;right:0;bottom:0"><div class="gx-glass gx-p2">'+
+          row("bag", "#13808a", 96, 60, 0)+row("box", "#c2763a", 80, 70, 1)+row("users", "#4b5fa8", 104, 52, 2)+
+        '</div></div>'+
+        '<div class="gx-par" style="--dx:22px;--dy:-16px;right:18px;top:0"><div class="gx-glass gx-chip">'+U.ico("sparkle")+'<span>Auto-sync on</span></div></div>'+
+      '</div></div>'+
+      '<div class="gx-copy"><h2>Run your whole store from <em>one calm place</em>.</h2>'+
+        '<p>Orders, products, customers and promotions, all kept in sync with airvane.space.</p>'+
+        '<div class="gx-tags"><span>'+U.ico("bag")+'Orders</span><span>'+U.ico("box")+'Products</span><span>'+U.ico("users")+'Customers</span><span>'+U.ico("megaphone")+'Promotions</span></div></div>'+
+    '</section>';
+  }
+
+  function parallax(el){
+    const a = U.qs(".gx-art", el);
+    if(!a || calm() || !(window.matchMedia && matchMedia("(pointer: fine)").matches)) return;
+    let raf = 0;
+    a.addEventListener("pointermove", e => {
+      const r = a.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        a.style.setProperty("--px", (x * 2 - 1).toFixed(3));
+        a.style.setProperty("--py", (y * 2 - 1).toFixed(3));
+        a.style.setProperty("--sx", (x * 100).toFixed(1) + "%");
+        a.style.setProperty("--sy", (y * 100).toFixed(1) + "%");
+      });
+    });
+    a.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(raf);
+      a.style.setProperty("--px", "0"); a.style.setProperty("--py", "0");
+    });
+  }
+
   function form(reason){
     return new Promise(resolve => {
-      const el = splash("");
-      el.innerHTML =
-        '<div class="gate-card">'+
-          '<div class="gate-brand">AIRVANE</div>'+
-          '<h1 id="gateT">Admin sign in</h1>'+
-          '<p class="t-sec">Sign in with an admin account to manage the store.</p>'+
-          '<div class="banner banner-crit gate-err" data-err '+(reason ? '' : 'hidden')+'>'+U.ico("alert")+'<span data-errt>'+U.esc(reason || "")+'</span></div>'+
-          '<form data-form novalidate>'+
-            '<div class="field"><label for="gEmail">Email</label><input class="inp" id="gEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>'+
-            '<div class="field"><label for="gPass">Password</label><input class="inp" id="gPass" type="password" autocomplete="current-password" required></div>'+
-            '<div class="gate-ts" data-ts></div>'+
-            '<button class="btn btn-pri btn-block btn-lg" type="submit" data-go>Sign in</button>'+
+      const el = shell("gx");
+      const saved = lastEmail();
+      let n = 0;
+      const d = () => ' style="--d:'+(n++)+'"';
+      el.innerHTML = art()+
+        '<section class="gx-side"><div class="gx-card" data-card>'+
+          '<span class="gx-kick"'+d()+'>'+U.ico("shield")+'Store admin</span>'+
+          '<h1 id="gateT"'+d()+'>Welcome back</h1>'+
+          '<p class="gx-sub"'+d()+'>Sign in to manage your Airvane store.</p>'+
+          '<div class="gx-err" data-err aria-live="assertive"'+d()+'><div><div class="gx-err-in">'+U.ico("alert")+'<span data-errt></span></div></div></div>'+
+          '<form class="gx-form" data-form novalidate'+d()+'>'+
+            '<div class="gx-f"><input id="gEmail" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder=" " required value="'+U.esc(saved)+'">'+
+              '<label for="gEmail">Email address</label>'+U.ico("mail", "gx-fi")+'</div>'+
+            '<div class="gx-f gx-pw"><input id="gPass" type="password" autocomplete="current-password" placeholder=" " required>'+
+              '<label for="gPass">Password</label>'+U.ico("lock", "gx-fi")+
+              '<button type="button" class="gx-eye" data-eye aria-label="Show password" aria-pressed="false">'+U.ico("eye")+'</button></div>'+
+            '<p class="gx-caps" data-caps hidden>'+U.ico("alert")+'Caps Lock is on</p>'+
+            '<div class="gx-meta"><a href="https://airvane.space/forgot-password" target="_blank" rel="noopener">Forgot password?</a></div>'+
+            '<div class="gx-ts" data-ts hidden></div>'+
+            '<button class="gx-go" type="submit" data-go><span class="gx-go-t" data-got>Sign in</span>'+'<svg class="gx-go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
+              '<span class="gx-go-sp" aria-hidden="true"></span><svg class="gx-go-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+
           '</form>'+
-          '<p class="gate-alt">Already signed in on <a href="https://airvane.space/" target="_blank" rel="noopener">airvane.space</a>? <button class="linkbtn" data-reload type="button">Reload</button></p>'+
-        '</div>';
+          '<p class="gx-alt"'+d()+'>Already signed in on <a href="https://airvane.space/" target="_blank" rel="noopener">airvane.space</a>? <button class="linkbtn" data-reload type="button">Reload</button></p>'+
+        '</div>'+
+        '<p class="gx-foot">'+U.ico("lock")+'Only owner and staff accounts can open the admin.</p></section>';
       el.setAttribute("role", "dialog");
       el.setAttribute("aria-modal", "true");
       el.setAttribute("aria-labelledby", "gateT");
+      parallax(el);
+
+      const card = U.qs("[data-card]", el);
       const f = U.qs("[data-form]", el);
       const btn = U.qs("[data-go]", el);
+      const btnT = U.qs("[data-got]", el);
       const err = U.qs("[data-err]", el);
       const errT = U.qs("[data-errt]", el);
+      const caps = U.qs("[data-caps]", el);
+      const tsBox = U.qs("[data-ts]", el);
       const emailI = U.qs("#gEmail", el), passI = U.qs("#gPass", el);
-      let token = "", wid = null;
-      const showErr = t => { errT.textContent = t; err.hidden = false; };
-      loadTurnstile().then(ts => {
-        wid = ts.render(U.qs("[data-ts]", el), {
-          sitekey:SITEKEY, theme:"light",
-          callback:t => { token = t; }, "expired-callback":() => { token = ""; }, "error-callback":() => { token = ""; }
-        });
-      }).catch(e => showErr(e.message + ". You can also sign in on airvane.space and reload."));
+      const eye = U.qs("[data-eye]", el);
+      let busy = false, token = "", wid = null, checkOn = false;
+
+      const clearBad = () => [emailI, passI].forEach(i => i.removeAttribute("aria-invalid"));
+      const hideErr = () => { err.classList.remove("on"); };
+      const showErr = (t, bad) => {
+        errT.textContent = t;
+        err.classList.add("on");
+        card.classList.remove("gx-shake");
+        void card.offsetWidth;
+        card.classList.add("gx-shake");
+        if(bad){ bad.setAttribute("aria-invalid", "true"); bad.focus(); }
+      };
+      if(reason) showErr(reason);
+      card.addEventListener("animationend", e => { if(e.target === card) card.classList.remove("gx-shake"); });
+
+      const setState = s => {
+        busy = s === "busy" || s === "ok";
+        btn.dataset.state = s || "";
+        btn.disabled = busy;
+        btn.setAttribute("aria-busy", s === "busy" ? "true" : "false");
+        btnT.textContent = s === "ok" ? "Signed in" : s === "busy" ? "Signing in…" : "Sign in";
+        emailI.readOnly = passI.readOnly = busy;
+      };
+
+      eye.addEventListener("click", () => {
+        const show = passI.type === "password";
+        passI.type = show ? "text" : "password";
+        eye.setAttribute("aria-pressed", show ? "true" : "false");
+        eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        eye.innerHTML = U.ico(show ? "eyeOff" : "eye");
+        passI.focus();
+      });
+      const capsCheck = e => { if(e.getModifierState) caps.hidden = !e.getModifierState("CapsLock"); };
+      passI.addEventListener("keydown", capsCheck);
+      passI.addEventListener("keyup", capsCheck);
+      passI.addEventListener("blur", () => { caps.hidden = true; });
+      [emailI, passI].forEach(i => i.addEventListener("input", () => { i.removeAttribute("aria-invalid"); }));
       U.qs("[data-reload]", el).onclick = () => location.reload();
-      setTimeout(() => emailI.focus(), 60);
+
+      const resetCheck = () => { token = ""; try{ if(window.turnstile && wid !== null) window.turnstile.reset(wid); }catch(e){} };
+      const startCheck = () => {
+        checkOn = true;
+        tsBox.hidden = false;
+        loadCheck().then(ts => {
+          wid = ts.render(tsBox, {
+            sitekey:"0x4AAAAAAF3WFVdpCzok0C5B",
+            theme:"auto",
+            callback:t => { token = t; if(!busy) f.requestSubmit(); },
+            "expired-callback":() => { token = ""; }, "error-callback":() => { token = ""; }
+          });
+        }).catch(e => showErr(e.message + ". Sign in on airvane.space, then reload this page."));
+      };
+
+      setTimeout(() => (saved ? passI : emailI).focus({preventScroll:true}), calm() ? 0 : 520);
+
       f.addEventListener("submit", async ev => {
         ev.preventDefault();
+        if(busy) return;
         const email = emailI.value.trim(), password = passI.value;
-        if(!email || !password){ showErr("Enter your email and password."); return; }
-        if(!token){ showErr("Please wait for the security check to finish."); return; }
-        btn.disabled = true; btn.textContent = "Signing in…"; err.hidden = true;
+        clearBad();
+        if(!email){ showErr("Enter your email address.", emailI); return; }
+        if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)){ showErr("That email address doesn't look right.", emailI); return; }
+        if(!password){ showErr("Enter your password.", passI); return; }
+        if(checkOn && !token){ showErr("Complete the check below and you will be signed in."); return; }
+        hideErr();
+        setState("busy");
         try{
-          await Api.post("/auth/api/login", {userEmail:email, userPassword:password, turnstileToken:token});
+          const body = {userEmail:email, userPassword:password};
+          if(token) body.turnstileToken = token;
+          await Api.post("/auth/api/login", body);
           const c = await check();
-          if(c.ok){ resolve(c.me); return; }
-          showErr(c.status === 403 ? "This account does not have admin access." : (c.message || "Signed in, but the admin check failed."));
+          if(c.ok){
+            keepEmail(email);
+            setState("ok");
+            await wait(calm() ? 150 : 700);
+            el.classList.add("gx-leave");
+            await wait(calm() ? 0 : 280);
+            resolve(c.me);
+            return;
+          }
+          setState("");
+          showErr(c.status === 403 ? "This account does not have admin access. Sign in with the owner or a staff account." : (c.message || "Signed in, but the admin check failed. Try again."));
         }catch(e){
-          showErr(e.status === 401 || e.status === 400 ? (e.message || "Wrong email or password.") : (e.message || "Could not sign in."));
+          setState("");
+          const m = String(e.message || "");
+          if(e.status === 403 && /verif/i.test(m) && !checkOn){ startCheck(); showErr("One more step: complete the quick check below to sign in."); return; }
+          if(e.status === 404) showErr("No account uses this email address.", emailI);
+          else if(e.status === 400 && /password/i.test(m)) showErr("That password isn't right. Try again.", passI);
+          else if(e.status === 409) showErr(m || "This account has no password yet. Create one with Forgot password.");
+          else if(e.status === 429) showErr(m || "Too many attempts. Wait a few minutes and try again.");
+          else if(e.status === 0) showErr(m || "Could not reach airvane.space. Check your connection.");
+          else showErr(m || "Could not sign in. Try again.");
         }
-        btn.disabled = false; btn.textContent = "Sign in";
-        token = "";
-        try{ if(window.turnstile && wid !== null) window.turnstile.reset(wid); }catch(e){}
+        resetCheck();
       });
     });
   }

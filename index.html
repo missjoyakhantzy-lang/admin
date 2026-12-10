@@ -2954,7 +2954,9 @@ const DB = (function(){
       imageMain:p._img || "",
       images:projectImages(p, raw),
       sizes:p.sizes.slice(),
-      stock:total
+      stock:total,
+      rating:p.rating || 0,
+      ratingCount:p.ratingCount || 0
     };
     if(p.video || raw.videoUrl) out.videoUrl = p.video || "";
     const flatOnly = p.colors.length === 1 && p.colors[0].name === FLAT;
@@ -8271,6 +8273,7 @@ const ListingEditor = (function(){
       title:p.title || "", description:p.description || "", fabric:p.fabric || "", care:p.care || "", modelNote:p.modelNote || "",
       status:p.status, bestseller:!!p.bestseller, newArrival:!!p.newArrival, trending:!!p.trending,
       price:p.price ? String(p.price) : "", mrp:p.compareAt ? String(p.compareAt) : "", cost:p.cost ? String(p.cost) : "",
+      rating:p.rating > 0 ? String(p.rating) : "", ratingCount:p.ratingCount > 0 ? String(p.ratingCount) : "",
       cat:p.cat || "", collection:p.collectionName || "", tags:p.tags.slice(),
       sizes, media:(p.media.length ? p.media : (p._img && !real.some(c => (c.images || []).some(x => x.url === p._img)) ? [p._img] : [])).slice(0, 12),
       colors:real.map(c => ({key:uid(), orig:c.name, name:c.name, hex:hex6(c.hex) || "#9a9a9e", images:slotsOf(c.images), stock:per(c.name)})),
@@ -8285,6 +8288,7 @@ const ListingEditor = (function(){
       title:"", description:"", fabric:"", care:"", modelNote:"",
       status:"active", bestseller:false, newArrival:true, trending:false,
       price:"", mrp:"", cost:"", cat:"", collection:"", tags:[],
+      rating:"", ratingCount:"",
       sizes, media:[], colors:[], flat, video:"", seoTitle:"", seoDesc:"", handle:""
     };
   }
@@ -8361,6 +8365,8 @@ const ListingEditor = (function(){
       seoTitle:d.seoTitle.trim(), metaDescription:d.seoDesc.trim(), slug:d.handle.trim(),
       imageMain:coverOfDraft(d), images:d.media.slice(), createdAt:new Date().toISOString()
     };
+    const _r = parseFloat(d.rating); if(isFinite(_r) && _r > 0 && _r <= 5) raw.rating = Math.round(_r * 10) / 10;
+    const _rc = parseInt(d.ratingCount, 10); if(isFinite(_rc) && _rc > 0) raw.ratingCount = _rc;
     if(isUrl(d.video)) raw.videoUrl = d.video.trim();
     if(d.colors.length){
       raw.colorVariants = d.colors.map(c => {
@@ -8383,6 +8389,8 @@ const ListingEditor = (function(){
     prod.status = d.status; prod.channels = d.status === "active" ? ["Online store"] : [];
     prod.bestseller = d.bestseller; prod.newArrival = d.newArrival; prod.trending = d.trending;
     prod.price = price; prod.cost = cost; prod.compareAt = mrpIn > price ? mrpIn : 0;
+    const _r = parseFloat(d.rating); prod.rating = (isFinite(_r) && _r >= 0 && _r <= 5) ? Math.round(_r * 10) / 10 : 0;
+    const _rc = parseInt(d.ratingCount, 10); prod.ratingCount = (isFinite(_rc) && _rc >= 0) ? Math.floor(_rc) : 0;
     const cat = DB.CATS.find(c => c.id === d.cat);
     if(cat){ prod.cat = cat.id; prod.catName = cat.name; prod.type = cat.name; }
     const coll = d.collection.trim();
@@ -8682,6 +8690,14 @@ const ListingEditor = (function(){
             '<div class="field"><label>MRP <span class="t-cap">optional</span></label><div class="inp-pre"><span>₹</span><input class="inp num" data-f="mrp" inputmode="numeric" value="'+U.esc(d.mrp)+'" placeholder="3499"></div></div>'+
           '</div>'+
           '<div data-offer>'+offerHtml()+'</div>'+
+        '</section>'+
+        '<section class="lw-block">'+
+          '<h3>Rating <span class="t-cap">optional</span></h3>'+
+          '<div class="field-row lw-prices">'+
+            '<div class="field"><label>Rating (0–5)</label><input class="inp num" data-f="rating" inputmode="decimal" value="'+U.esc(d.rating)+'" placeholder="4.8"></div>'+
+            '<div class="field"><label>Rating count</label><input class="inp num" data-f="ratingCount" inputmode="numeric" value="'+U.esc(d.ratingCount)+'" placeholder="18"></div>'+
+          '</div>'+
+          '<p class="t-sec">Shown on the product page as stars. Leave empty for “No reviews yet”.</p>'+
         '</section>'+
         '<section class="lw-block"><h3>Sizes</h3><div data-sizes>'+sizesHtml()+'</div></section>'+
         '<section class="lw-block"><h3>Stock <small data-total>'+U.n0(totalOf(d))+' in stock</small></h3><div data-stock>'+stockRows()+'</div></section>';

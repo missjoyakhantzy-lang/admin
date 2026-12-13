@@ -13800,6 +13800,11 @@ const SystemScreen = (function(){
         link("Download full backup (JSON)", "download", "data-x=\"backup\"")+
       '</div>'+
 
+      (Perm.isOwner() ?
+      '<div class="card" style="margin-top:12px" data-backend-card><div class="card-hd"><h2>Database</h2>'+UI.badge("Owner only","acc",true)+'</div>'+
+        '<div class="card-pad" data-backend-body><div class="t-sec">Loading database status\u2026</div></div>'+
+      '<div class="card-ft"><span class="t-sec">Firebase is the primary database. Supabase is the backup. Only the store owner can switch.</span></div></div>' : '')+
+
       '<div class="card" style="margin-top:12px"><div class="card-hd"><h2>More settings</h2></div>'+
         [["Shipping & delivery","truck","/shipping"],["Taxes","percent","/taxes"],["Markets","globe","/markets"],
          ["Locations","pin","/locations"],["Notifications","bell","/notifications"],["Staff","users","/staff"],
@@ -13872,6 +13877,93 @@ const SystemScreen = (function(){
       await Sync.flush();
       Auth.signOut();
     });
+
+    /* Database backend switch (owner only; staff never see this card) */
+    let backendState = null, backendBusy = false, backendMsg = null;
+    const backendCard = U.qs("[data-backend-card]", node);
+    const backendLabel = v => v === "supabase" ? "Supabase (Backup)" : "Firebase (Primary)";
+    function paintBackend(){
+      if(!backendCard) return;
+      const body = U.qs("[data-backend-body]", backendCard);
+      if(!body) return;
+      if(!backendState){
+        body.innerHTML = '<div class="t-sec">Loading database status\u2026</div>';
+        return;
+      }
+      const cur = backendState.current === "supabase" ? "supabase" : "firebase";
+      const target = cur === "supabase" ? "firebase" : "supabase";
+      const notReady = target === "supabase" && backendState.supabaseConfigured === false;
+      let when = "";
+      if(backendState.switchedAt){
+        const d = new Date(backendState.switchedAt);
+        when = isNaN(d.getTime()) ? String(backendState.switchedAt)
+          : d.toLocaleString("en-IN", {day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit"});
+      }
+      body.innerHTML =
+        kv("Database", U.esc(backendLabel(cur)) + " " + UI.badge("Current", "ok", true)) +
+        kv("Firebase (Primary)", cur === "firebase" ? UI.badge("Current", "ok", true) : UI.badge("Standby", "mute", true)) +
+        kv("Supabase (Backup)", cur === "supabase" ? UI.badge("Current", "ok", true)
+          : backendState.supabaseConfigured === false ? UI.badge("Not set up", "warn", true) : UI.badge("Standby", "mute", true)) +
+        (when ? kv("Last switched", U.esc(when)) : "") +
+        (backendState.switchedBy ? kv("Switched by", U.esc(String(backendState.switchedBy))) : "") +
+        (notReady ? '<div class="banner banner-warn" style="margin-top:12px">'+U.ico("alert")+
+          '<span>Supabase key VM par nahi hai \u2014 pehle setup pura karo.</span></div>' : "") +
+        (backendMsg ? '<div class="banner '+(backendMsg.kind === "ok" ? "banner-info" : "banner-crit")+'" style="margin-top:12px">'+
+          U.ico(backendMsg.kind === "ok" ? "check" : "alert")+'<span>'+U.esc(backendMsg.text)+'</span></div>' : "") +
+        '<button class="btn btn-pri btn-block" style="margin-top:14px" data-backend-switch'+(backendBusy ? " disabled" : "")+'>'+
+          U.ico("server")+'<span>'+(backendBusy ? "Switching\u2026" : "Switch to " + backendLabel(target))+'</span></button>';
+    }
+    async function loadBackend(){
+      if(!backendCard) return;
+      try{
+        backendState = await Api.get("/api/admin/backend", {timeout:20000});
+        paintBackend();
+      }catch(e){
+        if(e && e.status === 403){ backendCard.remove(); return; }
+        const body = U.qs("[data-backend-body]", backendCard);
+        if(body) body.innerHTML = '<div class="banner banner-crit">'+U.ico("alert")+
+          '<span>Database status load nahi hua. Backend update ke baad phir try karo.</span></div>'+
+          '<button class="btn btn-block" style="margin-top:12px" data-backend-retry><span>Try again</span></button>';
+      }
+    }
+    U.on(node, "click", "[data-backend-retry]", () => { backendMsg = null; paintBackend(); loadBackend(); });
+    U.on(node, "click", "[data-backend-switch]", async () => {
+      if(backendBusy || !backendState) return;
+      const cur = backendState.current === "supabase" ? "supabase" : "firebase";
+      const target = cur === "supabase" ? "firebase" : "supabase";
+      const ok = await UI.confirm({
+        title:"Switch database to " + backendLabel(target) + "?",
+        message:"Isse poori site ka data " + backendLabel(target) + " se padhna aur wahi likhna shuru ho jayega. " +
+          "Switch karne se pehle pakka karo ki backup data fresh hai \u2014 pehle sync kar lo, warna purana data dikhega. " +
+          "Switch ke baad orders aur products khud check kar lena ki sab sahi dikh raha hai.",
+        detail:"Ye sirf owner ke liye hai. Galat time par switch karne se naye orders ya products purane data me chhup sakte hain.",
+        danger:true,
+        confirmLabel:"Switch to " + backendLabel(target)
+      });
+      if(!ok || backendBusy) return;
+      backendBusy = true; backendMsg = null; paintBackend();
+      try{
+        backendState = await Api.post("/api/admin/backend/switch", {target:target, confirm:true}, {timeout:30000});
+        backendMsg = {kind:"ok", text:"Database ab " + backendLabel(backendState.current) + " hai. Orders aur products check kar lo."};
+        UI.toast("Database switched to " + backendLabel(backendState.current), {kind:"ok", duration:5200});
+      }catch(e){
+        const code = e && e.data && e.data.error ? e.data.error : e && e.message;
+        if(code === "supabase_not_configured"){
+          backendMsg = {kind:"crit", text:"Supabase key VM par nahi hai \u2014 pehle setup pura karo."};
+          UI.toast(backendMsg.text, {kind:"crit", duration:6200});
+        }else if(e && e.status === 403){
+          backendCard.remove();
+          return;
+        }else{
+          backendMsg = {kind:"crit", text:"Switch nahi hua: " + ((e && e.message) || "error")};
+          UI.toast(backendMsg.text, {kind:"crit", duration:5200});
+        }
+      }finally{
+        backendBusy = false;
+        if(backendCard.isConnected) paintBackend();
+      }
+    });
+    loadBackend();
 
     return {
       title:"Settings", eyebrow:"System", tab:"more", node,

@@ -15101,7 +15101,7 @@ const Auth = (function(){
       const tsBox = U.qs("[data-ts]", el);
       const renderTs = () => {
         if(window.turnstile && tsBox && tsWidget === null){
-          tsWidget = turnstile.render(tsBox, {sitekey:"0x4AAAAAAF3WFVdpCzok0C5B", theme:"auto",
+          tsWidget = turnstile.render(tsBox, {sitekey:"0x4AAAAAAGy-d3M-pilBtXbO", theme:"auto",
             callback:t => { tsToken = t; },
             "expired-callback":() => { tsToken = ""; },
             "error-callback":() => { tsToken = ""; }});

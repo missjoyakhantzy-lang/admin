@@ -1461,6 +1461,7 @@ html[data-theme="force-dark"] .sw{background:var(--n700)}
 .gx-meta{display:flex;justify-content:flex-end;margin-top:-2px}
 .gx-meta a{font-size:13.5px;font-weight:620;color:var(--tx-2);text-decoration:none;padding:4px 2px;border-radius:6px}
 .gx-meta a:hover{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+.gx-ts{display:flex;justify-content:center;margin-top:14px;min-height:65px}
 .gx-go{position:relative;overflow:hidden;margin-top:4px;height:56px;width:100%;border:0;border-radius:16px;background:var(--ink);color:var(--ink-on);font:inherit;font-size:16px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;box-shadow:0 12px 26px -12px rgba(9,9,11,.6),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .15s var(--ease-std),box-shadow .25s,background-color .35s}
 .gx-go::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.22) 50%,transparent 70%);transform:translateX(-120%);transition:transform .9s var(--ease-dec)}
 .gx-go:hover::before{transform:translateX(120%)}
@@ -15076,6 +15077,7 @@ const Auth = (function(){
               '<button type="button" class="gx-eye" data-eye aria-label="Show password" aria-pressed="false">'+U.ico("eye")+'</button></div>'+
             '<p class="gx-caps" data-caps hidden>'+U.ico("alert")+'Caps Lock is on</p>'+
             '<div class="gx-meta"><a href="https://airvane.space/forgot-password" target="_blank" rel="noopener">Forgot password?</a></div>'+
+            '<div class="gx-ts" data-ts></div>'+
             '<button class="gx-go" type="submit" data-go><span class="gx-go-t" data-got>Sign in</span>'+'<svg class="gx-go-a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'+
               '<span class="gx-go-sp" aria-hidden="true"></span><svg class="gx-go-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'+
           '</form>'+
@@ -15095,6 +15097,25 @@ const Auth = (function(){
       const errT = U.qs("[data-errt]", el);
       const caps = U.qs("[data-caps]", el);
       const emailI = U.qs("#gEmail", el), passI = U.qs("#gPass", el);
+      let tsToken = "", tsWidget = null;
+      const tsBox = U.qs("[data-ts]", el);
+      const renderTs = () => {
+        if(window.turnstile && tsBox && tsWidget === null){
+          tsWidget = turnstile.render(tsBox, {sitekey:"0x4AAAAAAF3WFVdpCzok0C5B", theme:"auto",
+            callback:t => { tsToken = t; },
+            "expired-callback":() => { tsToken = ""; },
+            "error-callback":() => { tsToken = ""; }});
+        }
+      };
+      if(window.turnstile) renderTs();
+      else {
+        const tsScript = document.createElement("script");
+        tsScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        tsScript.async = true;
+        tsScript.onload = renderTs;
+        document.head.appendChild(tsScript);
+      }
+      const resetTs = () => { tsToken = ""; if(window.turnstile && tsWidget !== null) turnstile.reset(tsWidget); };
       const eye = U.qs("[data-eye]", el);
       let busy = false;
 
@@ -15145,10 +15166,11 @@ const Auth = (function(){
         if(!email){ showErr("Enter your email address.", emailI); return; }
         if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)){ showErr("That email address doesn't look right.", emailI); return; }
         if(!password){ showErr("Enter your password.", passI); return; }
+        if(!tsToken){ showErr("Please complete the verification check below."); return; }
         hideErr();
         setState("busy");
         try{
-          const body = {userEmail:email, userPassword:password};
+          const body = {userEmail:email, userPassword:password, turnstileToken:tsToken};
           await Api.post("/auth/api/login", body);
           const c = await check();
           if(c.ok){
@@ -15161,12 +15183,15 @@ const Auth = (function(){
             return;
           }
           setState("");
+          resetTs();
           showErr(c.status === 403 ? "This account does not have admin access. Sign in with the owner or a staff account." : (c.message || "Signed in, but the admin check failed. Try again."));
         }catch(e){
           setState("");
+          resetTs();
           const m = String(e.message || "");
           if(e.status === 404) showErr("No account uses this email address.", emailI);
           else if(e.status === 400 && /password/i.test(m)) showErr("That password isn't right. Try again.", passI);
+          else if(e.status === 403) showErr("Verification failed. Please complete the check and try again.");
           else if(e.status === 409) showErr(m || "This account has no password yet. Create one with Forgot password.");
           else if(e.status === 429) showErr(m || "Too many attempts. Wait a few minutes and try again.");
           else if(e.status === 0) showErr(m || "Could not reach airvane.space. Check your connection.");
